@@ -1,0 +1,921 @@
+\pdfoutput=1
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+\raggedbottom
+
+\renewcommand{\UrlBreaks}{\do\/\do\_\do\-\do\.}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Parity-Section L\string^k Difference Energies on (Z/4Z)\string^n: Exact Shannon Certificates, Babenko-Beckner Phase Transitions, and Parallel GHZ Repetition},
+  pdfauthor={Justin Bronder}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Ing}{\mathrm{Ing}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title[Parity-Section \texorpdfstring{$L^{\lowercase{k}}$}{L\string^k} Difference Energies on \texorpdfstring{$(\Z/4\Z)^{\lowercase{n}}$}{(Z/4Z)\string^n}]{Parity-Section \texorpdfstring{$L^{\lowercase{k}}$}{L\string^k} Difference Energies on \texorpdfstring{$(\Z/4\Z)^{\lowercase{n}}$}{(Z/4Z)\string^n}: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA}
+\email{bronder@corabo.com}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0452-8314}{0009-0006-0452-8314}.}
+\date{December 29, 2026}
+\subjclass[2020]{11B30, 94A17, 43A25, 68Q17, 68V20}
+\keywords{additive energy, difference energy, Babenko--Beckner inequality, Greenberger--Horne--Zeilinger parallel repetition, Katz--Tao sum--difference exponent, Shannon entropy, Delsarte linear programming, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+For a deterministic $n$-round Greenberger--Horne--Zeilinger (GHZ) map $f:\Ftwo^n\to\Ftwo^n$, its parity-section lift $S_f=\{x+2f(x):x\in\Ftwo^n\}\subset(\Z/4\Z)^n$ meets each mod-$2$ coset once. With $r_{S_f}(d)=|\{(a,b)\in S_f^2:a-b=d\}|$, the $L^k$ difference energies $E_k(S_f)=\sum_d r_{S_f}(d)^k$ and bases $b_k^*=\sup_{n\ge 1}\max_f E_k(S_f)^{1/n}$ ($k\ge 2$) bound the GHZ winning rate $\rho_{\mathrm{GHZ}}=\lim_{n\to\infty}(W_n/4^n)^{1/n}$ via $\rho_{\mathrm{GHZ}}\le(2^{-(k+1)}b_k^*)^{1/k}$.
+
+Using pure-integer $(\Z/4\Z)$-submodule Shannon certificates on $7$-vertex conditional-copy trees, we prove unconditionally that $E_2(S_f)\le 2^{(8/3)n}$ and $E_3(S_f)\le\frac12\cdot 2^{(11/3)n}+\frac12\cdot 8^n$ for all $n\ge 1$, giving the first unconditional upper bound on Grenfell's cubic GHZ energy. Conversely, prime-hashed discrete Gaussians prove $b_k^*\ge b_k^{\mathrm{Gauss}}:=2^{k+2}k^{k/2}(k+1)^{-(k+1)/2}$ for all $k\ge 2$, bracketing $b_2^*\in[32/(3\sqrt{3}),\,4\sqrt[3]{4}]$ within $3.10\%$. Lean~4 proofs show that $k=3$ is the unique exponent whose Babenko--Beckner floor reaches $\sqrt{3}/2$, while Gaussians beat the cube $2^k+2$ for $k\in\{2,3,4\}$ and the cube wins for all $k\ge 5$ (global extremality remains open). Finally, we prove exact obstructions for coordinate slicing ($R_3=54/7$), Delsarte positivity ($\lim D_n^{1/n}\ge\sqrt{40}$, $D_3<288$), Level-$2$ Shor+RLT, iterated mixed norms, and Mat\'u\v{s}'s hierarchy.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+In the classical $n$-fold parallel repetition of the three-player binary Greenberger--Horne--Zeilinger (GHZ) game~\cite{BKM2022}, question triples $(x, y, z) \in (\Ftwo^n)^3$ are drawn uniformly subject to $x \oplus y \oplus z = 0$, and deterministic player strategies $f, g, h : \Ftwo^n \to \Ftwo^n$ win on $(x, y)$ if and only if
+\begin{equation}\label{eq:ghz-win}
+  f(x)_i \oplus g(y)_i \oplus h(x \oplus y)_i \;=\; x_i \lor y_i \qquad \forall\, i \in \{1, \dots, n\}.
+\end{equation}
+Let $W_n \le 4^n$ denote the maximum number of winning question pairs $(x, y) \in (\Ftwo^n)^2$ over all strategies $(f, g, h)$. Because tensoring strategies gives $W_{n_1 + n_2} \ge W_{n_1} W_{n_2}$, Fekete's lemma ensures the existence of the exponential winning exponent and per-round winning rate
+\begin{equation}\label{eq:theta-rho}
+  \theta_* \;:=\; \lim_{n \to \infty} \frac{\log_2 W_n}{n} \;=\; \sup_{n \ge 1} \frac{\log_2 W_n}{n},
+  \qquad
+  \rho_{\mathrm{GHZ}} \;:=\; \lim_{n \to \infty} \left(\frac{W_n}{4^n}\right)^{1/n} \;=\; 2^{\theta_* - 2}.
+\end{equation}
+Braverman, Khot, and Minzer~\cite{BKM2022} proved exponential decay $\rho_{\mathrm{GHZ}} < 1$ ($\theta_* < 2$). During November--December 2026, rapid progress connected $\theta_*$ directly to the three-slope Katz--Tao sum--difference constant $C_{3b} = \mathrm{SD}(\{0,1,\infty\};-1)$~\cite{Bourgain1999,KatzTao1999,KatzTao2002,GreenRuzsa2019,TaoOpt3b}: Chandler~\cite{ChandlerGHZ,ChandlerSD}, Zong~\cite{Zong2026}, singletaps~\cite{Singletaps2026}, and Shin~\cite{Shin2026} established the Euclidean-ball and Gaussian lower bounds $\theta_* \ge \log_4 12 = \log_2(2\sqrt{3}) \approx 1.79248125$ ($\rho_{\mathrm{GHZ}} \ge \sqrt{3}/2 \approx 0.86602540$), matching the conjectured exact value $C_{3b} = \log_4 12$, while Grenfell~\cite{GrenfellParity} proved an exact entropic equivalence (recalled in Proposition~\ref{prop:grenfell-thm1}) between $W_n \le 2^{\theta n}$ and the zero-sum inequality $J \le \theta P_3 + (4 - \theta) A_3$ over $G_m := (\Z/4\Z)^m$. Because parity-section triples are difference-injective on $G_n$ (see Proposition~\ref{prop:grenfell-thm1} and Theorem~\ref{thm:grenfell-eq6}(i)), every torsion-assumption-free all-abelian-group upper bound on $C_{3b}$---most recently Iqbal's $122/67$~\cite{Iqbal2026f}, Eriksson's $1002539/550576$~\cite{Eriksson2026b}, Dimitrov's $5435582/2985125$~\cite{Dimitrov2026}, Tiruviluamala's $18237320364/10015618667$~\cite{Tiruviluamala2026c}, and Pantano's $13$-vertex chained-copy bound $\theta_{\mathrm{Pan}} := 229318770171013/125937880980544 \approx 1.8208879519$~\cite{Pantano2026} ($\rho_{\mathrm{GHZ}} \le 2^{\theta_{\mathrm{Pan}} - 2} \approx 0.88324637$)---applies directly to $\theta_*$.
+
+A complementary single-table approach passes through the binary-to-$(\Z/4\Z)$ encoding~\cite{BKM2022,GrenfellParity,GrenfellCubic}. Lifting any deterministic response map $f : \Ftwo^n \to \Ftwo^n$ to its \emph{full parity section}
+\begin{equation}\label{eq:parity-section}
+  S_f \;:=\; \bigl\{x + 2 f(x) : x \in \Ftwo^n\bigr\} \;\subset\; G_n := (\Z/4\Z)^n
+  \qquad \bigl(|S_f| = 2^n\bigr),
+\end{equation}
+turns~\eqref{eq:ghz-win} into the zero-sum condition $(x + 2f(x)) + (y + 2g(y)) + ((x \oplus y) + 2h(x \oplus y)) = 0$ in $G_n$. For any subset $S \subseteq G_n$ with difference-representation counts $r_S(d) := |\{(a, b) \in S^2 : a - b = d\}|$ and any integer $k \ge 2$, define the $L^k$ difference energy and asymptotic parity-section base by
+\begin{equation}\label{eq:ek-def}
+  E_k(S) \;:=\; \sum_{d \in G_n} r_S(d)^k,
+  \qquad
+  b_k^* \;:=\; \sup_{n \ge 1} \max_{f : \Ftwo^n \to \Ftwo^n} E_k(S_f)^{1/n},
+\end{equation}
+where $b_k^* = \lim_{n \to \infty} (\max_f E_k(S_f))^{1/n}$ by supermultiplicativity $E_k(S_{f_1} \times S_{f_2}) = E_k(S_{f_1}) E_k(S_{f_2})$. At $k = 2$, $E_2(S_f) = |\{(a,b,c,d) \in S_f^4 : a - b = c - d\}|$ is the classical additive energy of $S_f$ in $G_n$, and Cauchy--Schwarz with Parseval gives $W_n^4 \le 4^n E_2(S_f) E_2(S_g)$, hence $\rho_{\mathrm{GHZ}} \le \sqrt{b_2^* / 8}$. At $k = 3$, Grenfell~\cite{GrenfellCubic} (December~29, 2026) introduced the cubic difference energy test $W_n^6 \le 16^n E_3(S_f) E_3(S_g)$ ($\rho_{\mathrm{GHZ}} \le (b_3^* / 16)^{1/3}$), proved conditionally that Shin's conjecture $C_{3b} = \log_4 12$ implies $b_3^* \le \sqrt{108} = 6\sqrt{3}$ (hence $\rho_{\mathrm{GHZ}} = \sqrt{3}/2$), and noted that Chandler and Zong's GHZ lower bound $\rho_{\mathrm{GHZ}} \ge \sqrt{3}/2$ implies $b_3^* \ge 6\sqrt{3}$, while leaving open any unconditional upper bound on $E_3(S_f)$ and the relationship between $k = 3$, $k = 2$, and $k \ge 4$.
+
+This paper develops an unconditional structural theory of parity-section $L^k$ difference energies $E_k(S_f)$ on $(\Z/4\Z)^n$ across all $k \ge 2$, combining exact pure-Shannon $(\Z/4\Z)$-submodule certificates, direct Babenko--Beckner~\cite{Babenko1961,Beckner1975} Gaussian hash constructions, machine-checked Lean~4 phase-transition proofs, and exact relaxation obstructions.
+
+\subsection{Main results and reader's guide}
+\label{subsec:main-results}
+
+Our contributions divide into four parts:
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item \textbf{$(\Z/4\Z)^m$ OR-carry zero-sum laws, non-section $m=1$ separation, sharp two-copy bound, and single-table Hölder coupling (Section~\ref{sec:ghz-zerosum}).} Theorem~\ref{thm:or-carry} (formalized in Lean~4, with $W_2 \le 10$ checked exhaustively in Python) verifies the exact $2$-adic OR-carry equivalence between~\eqref{eq:ghz-win} and zero-sum triples in $G_n$, affine plus $\Ftwo$-linear gauge invariance (reducing $n = 2$ from $4^{12}$ to $256$ strategy pairs and $n = 3$ from $2^{72}$ to $4{,}096 \times 2{,}097{,}152$ pairs), and $W_1 = 3, W_2 = 10, W_3 \ge 31 > W_1 W_2$ (with $W_3 = 31$ and $W_4 = 106$ due to Grenfell~\cite{GrenfellGHZ34}). After recording a single-hash conditional-entropy proof of Grenfell's Theorem~1~\cite{GrenfellParity} and noting that $(\Z/4\Z)$ section closure compresses Pantano's $13$-vertex certificate~\cite{Pantano2026} from $73$ rows ($6$ cuts) to $66$ rows ($5$ cuts) at the same optimum $\theta_{\mathrm{Pan}}$ (Proposition~\ref{prop:grenfell-thm1} and Remark~\ref{rem:mod4-cut}), Theorem~\ref{thm:m1-nonsection} proves via outward-rounded rational intervals that non-section laws ($A_3 > 0$) strictly beat all section laws ($A_3 = 0$) already on scalar $\Z/4\Z$ ($m = 1$: $R(\mu_{16}) > 1.7414336 > \log_2 27 / \log_2(27/4) \approx 1.7259836$). Theorem~\ref{thm:two-copy-11-6} proves in Lean~4 that single-copy $(\Z/4\Z)^2$ subgroup polymatroids collapse to $\theta = 2$, whereas one conditional copy on $(\Z/4\Z)^3$ yields the hash-free inequality $6J \le 11 P_3 + 13 A_3$ with sharp coefficient~$13$ at uniform (and $11/6$ certified optimal on $(\Z/4\Z)^3$ by a scale-$6$ integer polymatroid in Python). Theorem~\ref{thm:grenfell-eq6} (Lean~4) formalizes section difference injectivity and the high-$m$ failure ($12^{12} > 2^{43}$, heuristic crossover $m_\times > 15$) of Grenfell's scalar $(19,5;16,16,11)$ inequality~\cite[Theorem~6]{GrenfellParity}. Proposition~\ref{prop:all-k-holder} then establishes the all-$k$ Hölder bridge $W_n^{2k} \le 2^{2(k-1)n} E_k(S_f) E_k(S_g)$, giving $\rho_{\mathrm{GHZ}} \le (2^{-(k+1)} b_k^*)^{1/k}$ for every $k \ge 2$.
+  \item \textbf{Unconditional pure-Shannon upper bounds $E_2(S_f) \le 2^{(8/3)n}$ and $E_3(S_f) \le \frac12\cdot 2^{(11/3)n} + \frac12\cdot 8^n$ (Section~\ref{sec:shannon-upper}).} Theorem~\ref{thm:coset-simplex-jump} proves Bauer vertex equivalence on the fractional coset simplex $\mathcal{P}_n$ ($k = 2$), the self-dual autocorrelation bound $E_2(S_f) \le \frac12(8^n + 4^n)$, and an exact $1$-step true-section inductive ratio jump from $R_1 = R_2 = 6$ to $R_3 = 216/28 = 54/7$ at $n = 3$ (which forces any single-coordinate slicing invariant $E_{2,n} + c\,\alpha^n$ with $\alpha < 6$ to have asymptotic ratio $\ge 54/7$). On general $4$-tuples $X_1 - X_2 = X_3 - X_4$ in $G_m$, a five-step hash-free Shannon proof gives $4 H_{\mathrm{quad}} \le 11 P_4 + 13 A_4$ (sharp at uniform), implying $E_2(S_f) \le 2^{(11/4)n}$ (Theorem~\ref{thm:hash-free-11-4}). Passing to Ruzsa's five-variable \texttt{Q7} conditional-copy tree over $(A, B) = (X_1, -Y_1) \in S_f \times (-S_f)$---where difference injectivity fails completely, so only parity-section closures $2v \to v$ and $2$-torsion capacities are sound---Theorem~\ref{thm:q7-8-3} exhibits a $19$-inequality scale-$12$ pure-integer Shannon identity proving unconditionally that $E_2(S_f) \le 2^{(8/3)n} = (4\sqrt[3]{4})^n \approx 6.34960421^n$ for all $n \ge 1$. Theorem~\ref{thm:cubic-11-3} next proves the coset-symmetry difference cap $r_{S_f}(d) \le 2^{n-1}$ for all $d \ne 0$, deduces the all-$k$ finite-$n$ bound $E_k(S_f) \le 2^{kn} + 2^{(k-2)(n-1)}(E_2(S_f) - 4^n) \le 2^{-k+2} 2^{\frac{3k+2}{3}n} + (1 - 2^{-k+2}) 2^{kn}$---tight in the first inequality at $n = 1$ ($E_3(\{0,1\}) = 10$) and yielding the first unconditional bound $E_3(S_f) \le \frac12\cdot 2^{(11/3)n} + \frac12\cdot 8^n \le 2^{(11/3)n} \approx 12.69920842^n$ on Grenfell's cubic energy~\cite{GrenfellCubic}---and certifies $\log_2 E_3(S_f) \le \frac{11}{3}n$ directly via a $17$-inequality scale-$6$ \texttt{Q7} Shannon identity.
+  \item \textbf{All-$k$ Babenko--Beckner lower bounds, unique $k = 3$ GHZ tangency, and the $k = 4 \to 5$ cube phase transition (Section~\ref{sec:beckner}).} Theorem~\ref{thm:all-k-beckner} gives a self-contained finite-support prime-hash and Hadamard-determinant proof that
+  \[
+    b_k^* \;\ge\; b_k^{\mathrm{Gauss}} \;:=\; \frac{2^{k+2} k^{k/2}}{(k + 1)^{(k+1)/2}} \qquad \forall\, k \ge 2.
+  \]
+  At $k = 2$, this narrows $b_2^*$ to the $3.10\%$ bracket $[32/(3\sqrt{3}),\, 4\sqrt[3]{4}] \approx [6.15840287, 6.34960421]$ and refutes $b_2^* = 6$ despite the flat $6^n$ floor for small $n$ (whereas indirect deduction from $\rho_{\mathrm{GHZ}} \ge \sqrt{3}/2$ gives only $b_k^* \ge 2\cdot 3^{k/2}$, matching $b_k^{\mathrm{Gauss}}$ solely at $k = 3$). Theorem~\ref{thm:phase-transitions} (formalized in Lean~4 across all $k \ge 1$ without real analysis) proves two sharp phase transitions: first, the resulting Hölder floor $\rho_{\mathrm{Beckner}}(k) := (2^{-(k+1)} b_k^{\mathrm{Gauss}})^{1/k}$ satisfies $\rho_{\mathrm{Beckner}}(k) \ge \sqrt{3}/2$ for every $k \ge 1$ with \emph{equality if and only if $k = 3$} (so quadratic energy $k = 2$, where $\rho_{\mathrm{Beckner}}(2) = (16/27)^{1/4} \approx 0.87738268 > \sqrt{3}/2$, and every $k \ge 4$ are strictly obstructed from proving $\rho_{\mathrm{GHZ}} = \sqrt{3}/2$, though $k = 2$ leaves room below Pantano's $\approx 0.88324637$); second, comparing the two lower-bound families (while global extremality of $b_k^*$ remains open for all $k \ge 2$), $b_k^{\mathrm{Gauss}} > 2^k + 2 = E_k(\{0,1\})$ holds for $k \in \{2,3,4\}$, whereas the flat Boolean cube strictly overtakes the discrete Gaussian ($2^k + 2 > b_k^{\mathrm{Gauss}}$) for \emph{every} $k \ge 5$.
+  \item \textbf{Delsarte Fano-line parity obstruction, Level-$2$ Shor+RLT collapse, mixed-norm tensorization, and Mat\'u\v{s} invariance (Section~\ref{sec:obstructions}).} On the Delsarte/Bochner autocorrelation polytope $\mathcal{D}_n$ with maximum $D_n := \max_{\gamma \in \mathcal{D}_n} 4^n \sum_z \gamma(z)^2 \ge \max_f E_2(S_f)$, Theorem~\ref{thm:delsarte-fano} exhibits an explicit rational witness achieving $D_2 = 40$ (proving $\lim_{n\to\infty} D_n^{1/n} \ge \sqrt{40} \approx 6.32455532 > 6.24099434 = 2^{2\theta_{\mathrm{Pan}}-1}$, so pure Delsarte positivity cannot beat Pantano's \texttt{3b} benchmark), proves both analytically via $21$-incidence Fano-plane parity summation and exhaustively across all $4^7 = 16{,}384$ pair assignments that $D_3 < 288$ ($D_3 \ge 240$, matched by zero-gap MILP), and establishes an all-$n$ subspace-projection bound $D_n \le 4^n(1 + \frac{2^n-1}{2^{d_0}-1}(4^{-d_0}D_{d_0} - 1))$ ($n \ge d_0 \ge 1$). By contrast, Theorem~\ref{thm:shor-rlt} constructs an explicit closed-form PSD moment matrix proving that for \emph{every} $n \ge 2$, the full Level-$2$ Shor SDP with all pairwise Box, Coset, and Bochner RLT cuts collapses identically to $\frac12(8^n + 4^n)$. Proposition~\ref{prop:mixed-norm} proves that coordinate-iterated mixed norms $\|{\cdot}\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}$ collapse to exponential base $\ge 8$ for all $(p, q) \in [1,\infty)^2$, whereas the global coset-grouped norm $\ell^{p_*}_x(\ell^1_u)$ is variationally sharp for $b_2^* = 32/(3\sqrt{3})$ but fails to tensorize. Finally, Theorem~\ref{thm:matus-invariance} certifies via an exact scale-$75$ integer polymatroid on a complete $2{,}165$-flat join- and symmetry-closed \texttt{Q7} sublattice across all $421{,}200$ ($27$-atom) and $4{,}669{,}920$ ($48$-atom) ordered $4$-tuples that the $8/3$ \texttt{Q7} upper bound is completely invariant under Ingleton's inequality and the entire infinite Mat\'u\v{s} non-Shannon hierarchy $\{\mathcal{M}_s\}_{s=1}^\infty$.
+\end{enumerate}
+
+Table~\ref{tab:summary} indexes all proved statements; reproduction commands appear in Section~\ref{sec:repro}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of proved bounds, phase transitions, and relaxation obstructions.}\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}@{}}
+\toprule
+\textbf{Result} & \textbf{Setting} & \textbf{Proved Statement} \\
+\midrule
+OR-carry \& gauge invariance (Thm.~\ref{thm:or-carry}) & GHZ on $\Ftwo^n \leftrightarrow G_n$ & $\sum_{i=1}^3 (p_i + 2b_i) = 0 \iff p_1 \oplus p_2 \oplus p_3 = 0 \land \bigoplus_i b_i = p_1 \lor p_2$; $\Ftwo$-linear gauge symmetry; $W_1 = 3, W_2 = 10, W_3 \ge 31$ (Lean~4; $W_2 \le 10$ Python) \\
+Non-section $m=1$ separation (Thm.~\ref{thm:m1-nonsection}) & Zero-sum laws on $\Z/4\Z$ & $R(\mu_{16}) > 1.7414336 > R(\mu_6) > 1.741217 > \frac{\log_2 27}{\log_2(27/4)} = \max_{A_3=0} \frac{J}{P_3}$ \\
+Two-copy $(\Z/4\Z)^m$ bound (Thm.~\ref{thm:two-copy-11-6}) & $X_1 + X_2 + X_3 = 0$ in $G_m$ & $1$-copy $15$-subgroup LP collapses to $\theta = 2$; $2$-copy $129$-subgroup LP proves $6J \le 11 P_3 + 13 A_3$, sharp at uniform (Lean~4; witness Python) \\
+High-$m$ failure of~\cite[(6)]{GrenfellParity} (Thm.~\ref{thm:grenfell-eq6}) & Winning sections in $G_m$ & $X_1 - X_2$ injective on wins; $12^{12} > 2^{43}$ forces $(19,5;16,16,11)$ inequality to fail whenever $W_m^{24} > 2^{43m}$ (Lean~4) \\
+All-$k$ GHZ Hölder bridge (Prop.~\ref{prop:all-k-holder}) & Full sections $S_f, S_g \subset G_n$ & $W_n(f,g,h)^{2k} \le 2^{2(k-1)n} E_k(S_f) E_k(S_g)$, hence $\rho_{\mathrm{GHZ}} \le (2^{-(k+1)} b_k^*)^{1/k}$ \\
+Coset simplex \& slicing jump (Thm.~\ref{thm:coset-simplex-jump}) & $\mathcal{P}_n$ and sections $S_f \subset G_n$ & $\max_{\mathcal{P}_n} E_2 = \max_{S_f} E_2 \le \frac12(8^n+4^n)$; $1$-step section ratios $R_1 = R_2 = 6$, $R_3 = 54/7$ \\
+Hash-free $4$-term bound (Thm.~\ref{thm:hash-free-11-4}) & $X_1 - X_2 = X_3 - X_4$ in $G_m$ & $4 H(X_1,X_2,X_3) \le 11 P_4 + 13 A_4$ (sharp at uniform), implying $E_2(S_f) \le 2^{(11/4)n}$ \\
+Scale-$12$ \texttt{Q7} $L^2$ bound (Thm.~\ref{thm:q7-8-3}) & Full sections $S_f \subset G_n$ & $19$-row scale-$12$ pure-Shannon \texttt{Q7} identity proves $E_2(S_f) \le 2^{(8/3)n} = (4\sqrt[3]{4})^n$ \\
+Unconditional cubic $E_3$ bound (Thm.~\ref{thm:cubic-11-3}) & Full sections $S_f \subset G_n$ & $r_{S_f}(d) \le 2^{n-1}$ ($d \ne 0$); $E_3(S_f) \le \frac12\cdot 2^{(11/3)n} + \frac12\cdot 8^n$; $17$-row scale-$6$ \texttt{Q7} certificate for $\log_2 E_3(S_f) \le \frac{11}{3}n$ \\
+All-$k$ Babenko--Beckner floor (Thm.~\ref{thm:all-k-beckner}) & $b_k^*$ across all $k \ge 2$ & Prime-hashed discrete Gaussians prove $b_k^* \ge b_k^{\mathrm{Gauss}} = \frac{2^{k+2} k^{k/2}}{(k+1)^{(k+1)/2}}$ ($b_2^* \ge \frac{32}{3\sqrt{3}}$) \\
+$k=3$ tangency \& cube transition (Thm.~\ref{thm:phase-transitions}) & All integers $k \ge 1$ ($k \ge 2$) & $\rho_{\mathrm{Beckner}}(k) \ge \sqrt{3}/2$ with equality iff $k = 3$; $b_k^{\mathrm{Gauss}} > 2^k+2$ ($k=2,3,4$) vs.\ $2^k+2 > b_k^{\mathrm{Gauss}}$ ($\forall\, k \ge 5$) (Lean~4) \\
+Delsarte Fano obstruction (Thm.~\ref{thm:delsarte-fano}) & Bochner polytope $\mathcal{D}_n$ & $D_2 = 40 \implies \lim D_n^{1/n} \ge \sqrt{40} > 2^{2\theta_{\mathrm{Pan}}-1}$; $D_3 \ge 240$ and Fano parity proves $D_3 < 288$; subspace projection for all $n \ge d_0$ \\
+Level-$2$ Shor+RLT collapse (Thm.~\ref{thm:shor-rlt}) & Shor+RLT SDP on $\mathcal{D}_n$ ($n \ge 2$) & Closed-form PSD moment matrix $(y,Y)$ satisfies all Box/Coset/Bochner RLT cuts at $\frac12(8^n+4^n)$ \\
+Mixed-norm \& Mat\'u\v{s} barriers (Prop.~\ref{prop:mixed-norm}, Thm.~\ref{thm:matus-invariance}) & Iterated $\ell^p(\ell^q)$; \texttt{Q7} at $8/3$ & Iterated $1\mathrm{D}$ mixed-norm base $\ge 8$ $\forall\,(p,q)$; closed-lattice \texttt{Q7} polymatroid ($2{,}165$ flats, $421{,}200$ / $4{,}669{,}920$ $4$-tuples) obeys $\Ing \ge 0$ and $\mathcal{M}_s \ge 0$ $\forall\, s \ge 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip
+\noindent\textbf{Checkability and organization.} Section~\ref{sec:prelims}, Proposition~\ref{prop:grenfell-thm1}, Proposition~\ref{prop:all-k-holder}, Theorem~\ref{thm:coset-simplex-jump}(i)--(ii), Theorem~\ref{thm:hash-free-11-4}, Theorem~\ref{thm:cubic-11-3}(i), Theorem~\ref{thm:all-k-beckner}, Theorem~\ref{thm:phase-transitions}, Theorem~\ref{thm:delsarte-fano}, Theorem~\ref{thm:shor-rlt}, and Proposition~\ref{prop:mixed-norm} have self-contained analytic and algebraic proofs suitable for direct hand verification. Theorems~\ref{thm:or-carry} (including $W_1 = 3$, $W_2 \ge 10$, $W_3 \ge 31$), \ref{thm:two-copy-11-6} (including $6J \le 11 P_3 + 13 A_3$), \ref{thm:grenfell-eq6}, and~\ref{thm:phase-transitions} are formalized unconditionally in Lean~4.36.0 (\nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean}, $1{,}636$ lines, zero \texttt{sorry}, zero \texttt{native\_decide}). Theorems~\ref{thm:m1-nonsection}, \ref{thm:coset-simplex-jump}(iii), \ref{thm:q7-8-3}, \ref{thm:cubic-11-3}(ii), and~\ref{thm:matus-invariance} (together with exhaustive verification of $W_2 \le 10$ in Theorem~\ref{thm:or-carry}, the scale-$6$ $129$-subgroup optimality polymatroid in Theorem~\ref{thm:two-copy-11-6}(ii), and exact cross-checks of Theorems~\ref{thm:hash-free-11-4}, \ref{thm:delsarte-fano}, and~\ref{thm:shor-rlt}) pair complete mathematical derivations with AST-audited zero-floating-point Python standard-library verifiers (\nolinkurl{verifiers/verify_parity_section_energies.py} and \nolinkurl{verifiers/verify_ghz_z4_zerosum.py}). Non-proof floating-point MILP and GPU FFT diagnostics (Remarks~\ref{rem:mod4-cut}, \ref{rem:eq6-crossover}, \ref{rem:finite-n-crossover}, and~\ref{rem:delsarte-milp}) are explicitly segregated from proved theorems.
+
+\subsection{Preliminaries and notation}
+\label{sec:prelims}
+
+For $m \ge 1$, let $G_m := (\Z/4\Z)^m$, with $2$-torsion subgroup $2 G_m = \{0, 2\}^m \cong \Ftwo^m$ of cardinality $2^m$. Every $z \in \Z/4\Z$ admits a unique $2$-adic decomposition $z = p + 2b$ with parity $p = z \bmod 2 \in \{0, 1\}$ and carry $b \in \{0, 1\}$; note that $2z \equiv 2p \pmod 4$ encodes the mod-$2$ parity inside $\Z/4\Z$, while $-2z \equiv 2z \pmod 4$. A subset $S \subseteq G_n$ is a \emph{parity section} (or \emph{section}) if distinct elements of $S$ have distinct parities modulo~$2$, and a \emph{full parity section} if $|S| = 2^n$, equivalently $S = S_f$ as in~\eqref{eq:parity-section} for a unique map $f : \Ftwo^n \to \Ftwo^n$.
+
+Because a full parity section $S_f \subset G_n$ contains exactly one element in each mod-$2$ coset $x + 2 G_n$ ($x \in \Ftwo^n$), its difference-representation function $r_{S_f}(d) = |\{(a,b) \in S_f^2 : a - b = d\}|$ satisfies three basic identities:
+\begin{equation}\label{eq:section-basic}
+  r_{S_f}(0) = 2^n, \qquad
+  r_{S_f}(2u) = 0 \ \ \forall\, u \in \{0,1\}^n \setminus \{0\}, \qquad
+  \sum_{u \in \{0,1\}^n} r_{S_f}(x + 2u) = 2^n \ \ \forall\, x \in \{0,1\}^n.
+\end{equation}
+On $G_n$, we equip the Pontryagin dual $\widehat{G_n} \cong G_n$ with the character pairing $\chi_\xi(z) := i^{\langle \xi, z \rangle}$ ($\xi, z \in G_n$, $i = \sqrt{-1}$, $\langle \xi, z \rangle := \sum_{j=1}^n \xi_j z_j \bmod 4$). For $\psi : G_n \to \C$, the Fourier transform is $\widehat{\psi}(\xi) := \sum_{z \in G_n} \psi(z) i^{-\langle \xi, z \rangle}$, satisfying Parseval's identity $\sum_{\xi \in G_n} |\widehat{\psi}(\xi)|^2 = 4^n \sum_{z \in G_n} |\psi(z)|^2$ and $E_2(S_f) = \sum_{d \in G_n} r_{S_f}(d)^2 = 4^{-n} \sum_{\xi \in G_n} |\widehat{1_{S_f}}(\xi)|^4$. By~\eqref{eq:section-basic}, $\widehat{1_{S_f}}(0) = 2^n$ and $\widehat{1_{S_f}}(2\gamma) = \sum_{x \in \Ftwo^n} (-1)^{\langle \gamma, x \rangle} = 0$ for every $\gamma \in \{0,1\}^n \setminus \{0\}$.
+
+Throughout this paper, discrete Shannon entropies use base-$2$ logarithms: for finitely supported discrete random variables $U, V, W$, $H(U) := -\sum_u p_U(u) \log_2 p_U(u)$ ($0 \log_2 0 := 0$), $H(U \mid V) := H(U, V) - H(V)$, $I(U; V) := H(U) + H(V) - H(U, V)$, and $I(U; V \mid W) := H(U, W) + H(V, W) - H(U, V, W) - H(W) \ge 0$. Continuous differential entropies in Section~\ref{sec:beckner} likewise use base-$2$ bits, $h(V) := -\int_{\R^d} \varphi_V(v) \log_2 \varphi_V(v)\,dv$. For four discrete random variables $(U_1, U_2, U_3, U_4)$, the Ingleton functional is
+\begin{equation}\label{eq:ingleton}
+  \Ing(U_1, U_2; U_3, U_4) \;:=\; -I(U_1; U_2) + I(U_1; U_2 \mid U_3) + I(U_1; U_2 \mid U_4) + I(U_3; U_4).
+\end{equation}
+
+\section{Parallel GHZ Repetition and \texorpdfstring{$(\Z/4\Z)^m$}{(Z/4Z)\^m} Zero-Sum Entropy}
+\label{sec:ghz-zerosum}
+
+\subsection{OR-carry equivalence, \texorpdfstring{$\Ftwo$}{F\_2}-linear gauge symmetry, and Grenfell's transfer}
+\label{subsec:or-carry}
+
+We begin by recording the exact algebraic dictionary between parallel-repeated GHZ strategies and $(\Z/4\Z)^n$ parity sections, together with its natural gauge group and small-$n$ behavior.
+
+\begin{theorem}[OR-carry zero-sum equivalence, gauge invariance, and small-$n$ counts]\label{thm:or-carry}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{OR-carry characterization.} Every $z \in \Z/4\Z$ decomposes uniquely as $z = p + 2b$ with $p, b \in \{0,1\}$. For all $p_1, b_1, p_2, b_2, p_3, b_3 \in \{0,1\}^m$,
+  \begin{equation}\label{eq:or-carry}
+    \sum_{r=1}^3 (p_r + 2 b_r) \equiv 0 \pmod 4
+    \;\Longleftrightarrow\;
+    \bigl(p_1 \oplus p_2 \oplus p_3 = 0 \;\land\; b_1 \oplus b_2 \oplus b_3 = p_1 \lor p_2\bigr),
+  \end{equation}
+  where $\oplus$ and $\lor$ act coordinatewise.
+  \item \emph{Affine and $\Ftwo$-linear gauge symmetry.} For every $n \ge 1$, all shifts $c_1, c_2 \in \Ftwo^n$, and every $\Ftwo$-linear endomorphism $L : \Ftwo^n \to \Ftwo^n$, replacing $(f(x), g(y), h(z))$ by
+  \[
+    \bigl(f(x) \oplus c_1 \oplus L(x),\;\; g(y) \oplus c_2 \oplus L(y),\;\; h(z) \oplus c_1 \oplus c_2 \oplus L(z)\bigr)
+  \]
+  preserves~\eqref{eq:ghz-win} pointwise for every $(x, y) \in (\Ftwo^n)^2$ (taking $c_1 = f(0)$, $c_2 = g(0)$, and the unique $\Ftwo$-linear map $L$ with $L(e_j) = f(e_j) \oplus f(0)$ fixes $f(0) = f(e_1) = \dots = f(e_n) = g(0) = 0$ without loss of generality).
+  \item \emph{Small-$n$ values.} $W_1 = 3$, $W_2 = 10$, and $W_3 \ge 31 > 30 = W_1 W_2$ (attained on $\Ftwo^3$, indexed in binary $0,\dots,7$, by $f = (0,0,0,0,0,0,0,0)$, $g = (0,1,2,4,0,0,0,0)$, $h = (0,7,7,7,4,5,6,7)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+{\emergencystretch=1.5em
+Parts~(i), (ii), and the bounds $W_1 = 3$, $W_2 \ge 10$, and $W_3 \ge 31$ in~(iii) are machine-checked in Lean~4 (\nolinkurl{z4Encode_decode}, \nolinkurl{z4_vec_zero_sum_iff_ghz_winning}, \nolinkurl{ghz_linear_gauge_invariance}, \nolinkurl{ghz_w1_eq_3_and_upper}, and \nolinkurl{ghz_w2_ge_10_and_w3_ge_31} in \nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean}), while $W_2 \le 10$ is verified exhaustively over all $4 \times 4^3 = 256$ gauge-reduced strategy pairs in \nolinkurl{verifiers/verify_ghz_z4_zerosum.py}. For~(i) on a single coordinate, $p_1 + p_2 + p_3 \in \{0,1,2,3\}$ is even iff $p_1 \oplus p_2 \oplus p_3 = 0$, in which case $p_1 + p_2 + p_3 \in \{0, 2\}$ equals $2(p_1 \lor p_2)$, so $(p_1 + p_2 + p_3) + 2(b_1 + b_2 + b_3) \equiv 0 \pmod 4$ iff $b_1 \oplus b_2 \oplus b_3 = p_1 \lor p_2$. Part~(ii) follows from $(c_1 \oplus c_2 \oplus (c_1 \oplus c_2)) \oplus (L(x) \oplus L(y) \oplus L(x \oplus y)) = 0$ by $\Ftwo$-linearity of $L$. Note that the matching exact upper bounds $W_3 = 31$ and $W_4 = 106$ were established by Grenfell~\cite{GrenfellGHZ34}.\par}
+\end{proof}
+
+For any finitely supported zero-sum random triple $(X_1, X_2, X_3)$ in $G_m = (\Z/4\Z)^m$ ($X_1 + X_2 + X_3 = 0$), define its joint, average-parity, and average-carry entropies by
+\begin{equation}\label{eq:jpa3}
+  J \;:=\; H(X_1, X_2), \qquad
+  P_3 \;:=\; \frac{1}{3}\sum_{i=1}^3 H(2 X_i), \qquad
+  A_3 \;:=\; \frac{1}{3}\sum_{i=1}^3 H(X_i \mid 2 X_i),
+\end{equation}
+so that $H(X_i) = H(2 X_i) + H(X_i \mid 2 X_i)$ and $\frac13\sum_{i=1}^3 H(X_i) = P_3 + A_3$. Notice that a section law satisfies $A_3 = 0$, whereas the trivial subadditivity bound $J \le 2(P_3 + A_3)$ is improved by $J \le \theta P_3 + (4 - \theta) A_3$ ($\theta < 2$) if and only if $P_3 > A_3$ (at the uniform zero-sum law on $G_m$, $(J, P_3, A_3) = (4m, m, m)$ and both bounds evaluate to $4m$).
+
+\begin{proposition}[{Grenfell's zero-sum transfer theorem~\cite[Theorem~1]{GrenfellParity}, alternative single-hash proof}]\label{prop:grenfell-thm1}
+For every $\theta \in [0, 2]$, one has $W_n \le 2^{\theta n}$ for all $n \ge 1$ if and only if
+\begin{equation}\label{eq:grenfell-transfer}
+  J \;\le\; \theta P_3 + (4 - \theta) A_3
+\end{equation}
+for every $m \ge 1$ and every finitely supported zero-sum law $X_1 + X_2 + X_3 = 0$ on $G_m$. In particular, $\theta_* = \sup_{m \ge 1} \sup_{P_3 > A_3} (J - 4 A_3)/(P_3 - A_3)$.
+\end{proposition}
+
+\begin{proof}
+If~\eqref{eq:grenfell-transfer} holds, taking $(X_1, X_2, X_3)$ uniform on the $W_n$ winning triples of an optimal $n$-round GHZ strategy lifted via~\eqref{eq:parity-section} gives $J = \log_2 W_n$, $A_3 = 0$, and $P_3 \le n$, hence $W_n \le 2^{\theta n}$.
+
+Conversely, assume $W_n \le 2^{\theta n}$ for all $n \ge 1$; equivalently (by the uniform-law evaluation in~\cite[Proposition~3]{GrenfellParity}), for every $M \ge 1$ and all partial sections $S_1, S_2, S_3 \subseteq G_M$, the zero-sum count $T(S_1, S_2, S_3) := |\{(u_1, u_2) \in S_1 \times S_2 : -(u_1 + u_2) \in S_3\}|$ satisfies $T(S_1, S_2, S_3) \le (|S_1|\,|S_2|\,|S_3|)^{\theta/3}$. Given a zero-sum law on $G_m$, taking three independent copies with cyclically permuted indices $(1,2,3)$ yields a zero-sum law on $G_{3m}$ with $H(2 X_i) = 3 P_3$, $H(X_i \mid 2 X_i) = 3 A_3$, and joint entropy $3J$; replacing $3m$ by $m$, we may assume $H(2 X_i) = P_3$ and $H(X_i \mid 2 X_i) = A_3$ for $i = 1, 2, 3$. If $P_3 \le A_3$, then $J \le H(X_1) + H(X_2) = 2 P_3 + 2 A_3 \le \theta P_3 + (4 - \theta) A_3$ since $\theta \le 2$.
+
+Assume now that $P_3 > A_3$, fix $\varepsilon > 0$, and take $N$ i.i.d.\ copies $(X_1^N, X_2^N, X_3^N)$ in $G_{mN}$. Let $\mathcal{E}_N \subseteq G_{mN}^3$ be the weakly typical zero-sum set on which the empirical self-informations of $(X_1^N, X_2^N)$ and of each $X_i^N$ and $2 X_i^N$ ($i = 1,2,3$) deviate from $N J$, $N(P_3 + A_3)$, and $N P_3$ by at most $N\varepsilon$; for large $N$, $\Prob(\mathcal{E}_N) \ge 1 - \varepsilon$. For each $i \in \{1,2,3\}$, let $\mathcal{L}_{i,N} \subseteq G_{mN}$ be the projection of $\mathcal{E}_N$ onto coordinate~$i$; then $|\mathcal{L}_{i,N}| \le 2^{N(P_3 + A_3 + \varepsilon)}$, and each parity fiber $\{u' \in \mathcal{L}_{i,N} : 2u' = 2u\}$ has cardinality at most $2^{N(A_3 + 2\varepsilon)}$. Set $r := \lceil N(A_3 + 3\varepsilon) \rceil$ and draw a uniformly random $\Z/4\Z$-linear map $\Lambda : G_{mN} \to G_r$ (an $r \times mN$ matrix with i.i.d.\ uniform entries in $\Z/4\Z$). Fix $(u_1, u_2, u_3) \in \mathcal{E}_N$ and $i \in \{1,2,3\}$:
+\begin{itemize}[leftmargin=*]
+  \item For every same-parity rival $v \in \mathcal{L}_{i,N} \setminus \{u_i\}$ ($2v = 2u_i$), $v - u_i = 2w$ with $w \in \{0,1\}^{mN} \setminus \{0\}$, so $\Lambda(v - u_i) = 2\Lambda(w)$ is uniform on $2 G_r$ and $\Prob_\Lambda[\Lambda(v) = \Lambda(u_i)] = 2^{-r} \le 2^{-N(A_3 + 3\varepsilon)}$. By a union bound over the at most $2^{N(A_3 + 2\varepsilon)}$ same-parity rivals, $\Lambda(v) \ne \Lambda(u_i)$ holds for all such $v$ with probability at least $1 - 2^{-N\varepsilon}$.
+  \item For every distinct-parity element $v \in \mathcal{L}_{i,N}$ ($2v \ne 2u_i$), $v - u_i \notin 2 G_{mN}$ has at least one unit coordinate in $\{1, 3\} = (\Z/4\Z)^\times$, so $\Lambda(v - u_i)$ is uniform on all of $G_r$ ($|G_r| = 4^r$) and $\Prob_\Lambda[\Lambda(v) = \Lambda(u_i)] = 4^{-r} \le 2^{-2N(A_3 + 3\varepsilon)}$. Hence $\E_\Lambda[|\{v \in \mathcal{L}_{i,N} : 2v \ne 2u_i,\, \Lambda(v) = \Lambda(u_i)\}|] \le |\mathcal{L}_{i,N}|\, 4^{-r} \le 2^{N(P_3 - A_3 - 5\varepsilon)}$; by Markov's inequality, this count exceeds $2^{N(P_3 - A_3)}$ with probability at most $2^{-5N\varepsilon}$.
+\end{itemize}
+By a union bound across $i \in \{1,2,3\}$, every $(u_1, u_2, u_3) \in \mathcal{E}_N$ satisfies both conditions simultaneously with probability at least $1 - 6 \cdot 2^{-N\varepsilon}$ over $\Lambda$. Fix $\Lambda$ maximizing the probability of the resulting good event $\mathcal{G}_N \subseteq \mathcal{E}_N$, so $\Prob(\mathcal{G}_N) \ge 1 - 2\varepsilon$ for large $N$, and set $I_N := 1_{\mathcal{G}_N}$. For every fiber pair $(a_1, a_2) \in G_r^2$ ($a_3 = -a_1 - a_2$), let $S_{i, a_i} \subseteq \mathcal{L}_{i,N} \cap \Lambda^{-1}(a_i)$ be the coordinate-$i$ projection of $\mathcal{G}_N \cap \{\Lambda(X_i^N) = a_i\}$. Whenever $S_{i, a_i} \ne \emptyset$, fixing any $u_i \in S_{i, a_i}$ shows that $S_{i, a_i}$ is a genuine parity section (no two elements of $S_{i, a_i}$ share a parity) of size $|S_{i, a_i}| \le 1 + 2^{N(P_3 - A_3)} \le 2 \cdot 2^{N(P_3 - A_3)}$ (since $P_3 > A_3$), so the fiber contains at most $T(S_{1,a_1}, S_{2,a_2}, S_{3,a_3}) \le 2^{\theta + \theta N(P_3 - A_3)}$ triples of $\mathcal{G}_N$. By Fano's inequality and the chain rule via $(I_N, \Lambda(X_1^N), \Lambda(X_2^N))$ (with $H(\Lambda(X_1^N), \Lambda(X_2^N)) \le 2 \log_2 |G_r| = 4r$),
+\[
+  N J \;=\; H(X_1^N, X_2^N)
+  \;\le\; 1 + 4r + \Prob(\mathcal{G}_N)\bigl(\theta + \theta N(P_3 - A_3)\bigr) + 2\varepsilon \cdot 4 m N.
+\]
+Dividing by $N$ (noting $4r/N \to 4(A_3 + 3\varepsilon)$) and sending $N \to \infty$ and then $\varepsilon \downarrow 0$ yields~\eqref{eq:grenfell-transfer}.
+\end{proof}
+
+\begin{remark}[All-group $C_{3b}$ specialization and $(\Z/4\Z)$ certificate compression]\label{rem:mod4-cut}
+On any section zero-sum triple $(X_1, X_2, X_3) \in S_1 \times S_2 \times S_3 \subset G_m^3$, the difference $X_1 - X_2$ determines $2(X_1 - X_2) = 2(X_1 + X_2) = -2 X_3$, which determines $X_3 \in S_3$ by parity uniqueness and hence determines $(X_1, X_2)$ since $2 X_1 = (X_1 - X_2) - X_3$ (Theorem~\ref{thm:grenfell-eq6}(i)). Consequently, every torsion-assumption-free upper bound on $C_{3b}$~\cite{TaoOpt3b,Iqbal2026f,Eriksson2026b,Dimitrov2026,Tiruviluamala2026c,Pantano2026} implies $J \le C_{3b} P_3$ at $A_3 = 0$ and transfers immediately to all $A_3 > 0$ via Proposition~\ref{prop:grenfell-thm1}. Imposing $(\Z/4\Z)^m$ section closure ($2v \to v$ on section coordinates, under which $-2t \equiv 2t \pmod 4$ collapses index-$2$ flats) leaves pure-Shannon conditional-copy optima invariant at $122/67$~\cite{Iqbal2026f}, tightens $7$-vertex \texttt{Q7A} slightly from $5435582/2985125 \approx 1.82088924$~\cite{Dimitrov2026} to $58032283/31870299 \approx 1.82088919$, and compresses Pantano's $13$-vertex \texttt{Q7D\_\allowbreak chained} rational dual certificate~\cite{Pantano2026} from $73$ mathematical inequality rows ($6$ non-Shannon cuts) to $66$ rows ($5$ cuts, eliminating $E_{3000}$) at the identical rational value $\theta_{\mathrm{Pan}} = 229318770171013/125937880980544$.
+\end{remark}
+
+\subsection{Scalar non-section separation, sharp two-copy bound, and the \texorpdfstring{$(19,5;16,16,11)$}{(19,5;16,16,11)} obstruction}
+\label{subsec:z4-structural}
+
+A natural question raised by Proposition~\ref{prop:grenfell-thm1} is whether the entropic ratio $R(\mu) := (J - 4 A_3)/(P_3 - A_3)$ already exceeds finite-section rates at $m = 1$ (on scalar $\Z/4\Z$). Any section zero-sum law ($A_3 = 0$) on $\Z/4\Z$ is supported on at most $W_1 = 3$ winning parity triples; maximizing $H(p_1, p_2, p_3) / (\frac13\sum_{i=1}^3 H_{\mathrm{bin}}(p_i))$ over the $2$-simplex attains its unique symmetric maximum at $p = (\frac13, \frac13, \frac13)$, where $J = \log_2 3$ and $P_3 = \log_2 3 - \frac23$, matching Ruzsa's $3$-point lower bound $\frac{\log_2 27}{\log_2(27/4)} \approx 1.72598356$. Allowing positive carry entropy $A_3 > 0$ strictly surpasses every $m = 1$ section law---and even $\frac1n \log_2 W_n$ for $n \in \{1, 2, 3, 4\}$:
+
+\begin{theorem}[Strict non-section separation on scalar $\Z/4\Z$]\label{thm:m1-nonsection}
+On $\Z/4\Z$ ($m = 1$), every section zero-sum law ($A_3 = 0$, $P_3 > 0$) satisfies $J / P_3 \le \frac{\log_2 27}{\log_2(27/4)} < \frac{4314959}{2500000} = 1.7259836$. Conversely:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item Assigning primary mass $\frac{31999}{100002}$ to each of $\{(0,0,0), (0,1,3), (1,0,3)\}$ and secondary mass $\frac{1335}{100002}$ to each of $\{(1,1,2), (1,3,0), (3,1,0)\}$ defines a zero-sum law $\mu_6$ on $\Z/4\Z$ with $P_3 > A_3 > 0$ and
+  \[
+    R(\mu_6) \;=\; \frac{J(\mu_6) - 4 A_3(\mu_6)}{P_3(\mu_6) - A_3(\mu_6)} \;>\; \frac{1741217}{1000000} \;=\; 1.741217.
+  \]
+  \item Under the order-$6$ affine gauge group $\langle T, S \rangle \cong S_3$ generated by $T(x_1, x_2, x_3) = (x_3 + 1, x_1, x_2 + 3) \bmod 4$ and $S(x_1, x_2, x_3) = (x_2, x_1, x_3)$, the $16$ zero-sum triples of $(\Z/4\Z)^3$ partition into five orbits of sizes $(3, 6, 3, 3, 1)$. Assigning per-atom integer weights $(3194666, 182, 137938, 1, 1090)$ (total $9{,}999{,}997$, stored in \textup{\texttt{verifiers/\allowbreak witness\_\allowbreak ghz\_\allowbreak z4\_\allowbreak m1.json}}) defines a zero-sum law $\mu_{16}$ satisfying
+  \[
+    R(\mu_{16}) \;>\; \frac{272099}{156250} \;=\; 1.7414336 \;>\; R(\mu_6) \;>\; \frac{\log_2 27}{\log_2(27/4)}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any section zero-sum law on $\Z/4\Z$, $|\supp(X_1, X_2, X_3)| \le W_1 = 3$ by Theorem~\ref{thm:or-carry}, and no two distinct zero-sum triples can share two coordinates; if $|\supp| \le 2$, then $J = P_3 \le 1$, whereas if $|\supp| = 3$ with probabilities $(p_1, p_2, p_3)$, then $J = H(p_1,p_2,p_3)$ and each coordinate has marginal $(p_i, 1 - p_i)$ on the two parities $\{0,1\}$, so $P_3 = \frac13 \sum_{i=1}^3 H_{\mathrm{bin}}(p_i)$. By strict concavity of $H$ and $H_{\mathrm{bin}}$ (or Jensen's inequality on $(p_1, p_2, p_3) \mapsto (H(p), \frac13\sum_i H_{\mathrm{bin}}(p_i))$), $J / P_3$ is uniquely maximized at $p_1 = p_2 = p_3 = \frac13$, giving $\frac{\log_2 3}{\log_2 3 - 2/3} = \frac{\log_2 27}{\log_2(27/4)}$. Both rational enclosures for $\frac{\log_2 27}{\log_2(27/4)}$, $R(\mu_6)$, and $R(\mu_{16})$ are certified via outward-rounded pure-\texttt{Fraction} $\operatorname{atanh}$ Taylor intervals in \nolinkurl{verifiers/verify_ghz_z4_zerosum.py}. Intuitively, the secondary triples $\{(1,1,2),(1,3,0),(3,1,0)\}$ supply the missing parity triple $(1,1,0)$ while reusing two of the three primary letters $\{0,1,3\}$ on each draw, increasing $J$ and $P_3$ faster than $4 A_3$.
+\end{proof}
+
+We next classify hash-free $(\Z/4\Z)^m$-submodule Shannon bounds at one and two copies:
+
+\begin{theorem}[Single-copy collapse and sharp hash-free two-copy inequality]\label{thm:two-copy-11-6}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Single-copy collapse to $\theta = 2$.} On the $15$-subgroup lattice of $(\Z/4\Z)^2$, assigning rank~$0$ to $\{0\}$, rank~$1$ to every nontrivial subgroup contained in $\langle(1,0)\rangle$, $\langle(0,1)\rangle$, or $\langle(3,3)\rangle$, and rank~$2$ to all remaining subgroups defines a normalized, monotone, submodular, $S_3$-invariant integer polymatroid achieving $(J, P_3, A_3) = (2, 1, 0)$. Hence single-copy $(\Z/4\Z)$-submodule Shannon inequalities prove no bound $\theta < 2$.
+  \item \emph{Sharp two-copy inequality.} For every $m \ge 1$ and every finitely supported zero-sum law $X_1 + X_2 + X_3 = 0$ on $G_m$, adjoining one conditionally independent copy $(X_1, X_2')$ of $(X_1, X_2)$ given $X_1$ ($X_2 \perp X_2' \mid X_1$) yields a $27$-inequality scale-$3$ submodularity proof over the $129$-subgroup lattice of $(\Z/4\Z)^3$ establishing
+  \begin{equation}\label{eq:6j-11p-13a}
+    6 J \;\le\; 11 P_3 + 13 A_3,
+  \end{equation}
+  with exact equality $24m = 11m + 13m$ when $(X_1, X_2) \sim \mathrm{Unif}(G_m^2)$ and $X_3 = -X_1 - X_2$. Moreover, an explicit scale-$6$ integer polymatroid on the $129$-subgroup lattice (\textup{\texttt{verifiers/\allowbreak witness\_\allowbreak ghz\_\allowbreak z4\_\allowbreak m1.json}}) attains $(6J, 6 P_3, 6 A_3) = (11, 6, 0)$, so $11/6$ is the exact two-copy $(\Z/4\Z)^3$ submodule optimum.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+{\emergencystretch=1.5em
+Part~(i), the inequality~\eqref{eq:6j-11p-13a}, and uniform sharpness in~(ii) are machine-checked in Lean~4 (\nolinkurl{z4_single_copy_polymatroid_collapses_to_two}, \nolinkurl{z4_two_copy_six_J_le_eleven_P_add_thirteen_A}, and \nolinkurl{z4_uniform_attains_six_J_eq_eleven_P_add_thirteen_A} in \nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean}), while the scale-$6$ $129$-subgroup optimality polymatroid is verified in \nolinkurl{verifiers/verify_ghz_z4_zerosum.py}. Specifically, after $6$-fold $S_3$ symmetrization of $(X_1, X_2, X_3)$ (giving $H(X_i) = P_3 + A_3$, $H(2 X_i) = P_3$, and $H(X_2, 2 X_1) = H(X_1, 2 X_2)$), adjoining the conditionally independent copy $X_2'$ given $X_1$ ($H(X_1, X_2, X_2') = 2 J - H(X_1)$ and $H(X_2', 2 X_1) = H(X_1, 2 X_2')$) and summing $27$ positive-integer-weighted submodularity inequalities on $(\Z/4\Z)$-linear combinations of $(X_1, X_2, X_2')$ cancels identically to\par}
+\[
+  0 \;\le\; 3\bigl(13 H(X_1) - 6 H(X_1, X_2) - 2 H(2 X_1)\bigr)
+  \;=\; 3\bigl(11 P_3 + 13 A_3 - 6 J\bigr),
+\]
+proving~\eqref{eq:6j-11p-13a}. Notice that torsion-free $6 J \le 11(P_3 + A_3)$ fails on $G_m$ at uniform ($24m > 22m$).
+\end{proof}
+
+Grenfell~\cite[Theorem~6 and Proposition~9]{GrenfellParity} proved on scalar $\Z/4\Z$ ($m = 1$) that
+\begin{equation}\label{eq:grenfell-19-5}
+  19 H(X, Y) + 5 H(X - Y) \;\le\; 16 H(X) + 16 H(Y) + 11 H(X + Y)
+\end{equation}
+and observed that if~\eqref{eq:grenfell-19-5} extended to all $G_m$, it would force $\theta_* \le 43/24 < \log_4 12$. We formalize this obstruction unconditionally in Lean~4:
+
+\begin{theorem}[Section difference injectivity and high-dimension failure of~\eqref{eq:grenfell-19-5}]\label{thm:grenfell-eq6}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item For every $m \ge 1$ and every deterministic GHZ strategy $(f, g, h)$ on $\Ftwo^m$, let $\mathcal{W} \subseteq (\Ftwo^m)^2$ be its winning set~\eqref{eq:ghz-win} and set $X(x) := x + 2 f(x), Y(y) := y + 2 g(y), Z(z) := z + 2 h(z) \in G_m$. Then $X(x) + Y(y) + Z(x \oplus y) = 0$ on $\mathcal{W}$, and $(x, y) \mapsto X(x) - Y(y)$ is \emph{injective} on $\mathcal{W}$.
+  \item Because $2^{43} = 8{,}796{,}093{,}022{,}208 < 8{,}916{,}100{,}448{,}256 = 12^{12}$, inequality~\eqref{eq:grenfell-19-5} fails strictly for the uniform distribution on $\mathcal{W}$ in every dimension $m$ satisfying $W_m^{24} > 2^{43 m}$ (which holds for all sufficiently large $m$ by $\theta_* \ge \log_4 12 > 43/24$~\cite{ChandlerGHZ,Zong2026,Singletaps2026}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Formalized in Lean~4 (\textup{\texttt{z4\_section\_diff\_injective}} and \textup{\texttt{grenfell\_eq6\_high\_m\_failure}} in \nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean}). For~(i), if $(x, y), (x', y') \in \mathcal{W}$ satisfy $X(x) - Y(y) = X(x') - Y(y')$, reducing modulo~$2$ gives $x \oplus y = x' \oplus y'$, hence $Z(x \oplus y) = Z(x' \oplus y')$ and $X(x) + Y(y) = -Z(x \oplus y) = X(x') + Y(y')$. Adding $X(x) - Y(y) = X(x') - Y(y')$ gives $2 X(x) = 2 X(x')$, so $x = x'$, hence $X(x) = X(x')$ and $Y(y) = Y(y')$ ($y = y'$). For~(ii), under $(X, Y)$ uniform on $\{(X(x), Y(y)) : (x, y) \in \mathcal{W}\}$ ($|\mathcal{W}| = W_m$), injectivity of $X - Y$ gives $H(X, Y) = H(X - Y) = \log_2 W_m$, while $H(X), H(Y) \le m$ and $H(X + Y) = H(-Z(x \oplus y)) \le m$; thus~\eqref{eq:grenfell-19-5} requires $24 \log_2 W_m \le 43 m$, failing whenever $W_m^{24} > 2^{43 m}$.
+\end{proof}
+
+\begin{remark}[Heuristic crossover scale $m_\times > 15$ for~\eqref{eq:grenfell-19-5}]\label{rem:eq6-crossover}
+Non-proof GPU gradient searches over arbitrary joint distributions on $G_m^2$ for $m \in \{1, 2, 3, 4\}$ (up to $16^4 = 65{,}536$ atoms) find zero violations of~\eqref{eq:grenfell-19-5}, with minimum empirical ratio $(16 H(X) + 16 H(Y) + 11 H(X + Y) - 19 H(X, Y))/H(X - Y) \approx 0.220885 > 5/24 \approx 0.208333$. The robustness of finite low-$m$ searches is explained by the tiny asymptotic rate excess $\log_4 12 - 43/24 \approx 0.000815$ bits/coordinate relative to the $m = 1$ slack $\approx 0.01255$, placing the heuristic crossover scale at $m_\times \approx 0.01255 / 0.000815 > 15$ ($16^{15} > 10^{18}$ states; this estimate is diagnostic rather than a proved lower bound on the minimal failing $m$).
+\end{remark}
+
+We close Section~\ref{sec:ghz-zerosum} by deriving for all $k \ge 2$ the Hölder reduction from three-table GHZ winning counts to single-section $L^k$ difference energies, unifying the $k = 2$ Parseval bound and Grenfell's $k = 3$ cubic bound~\cite{GrenfellCubic}:
+
+\begin{proposition}[All-$k$ Hölder bridge to single-section $L^k$ difference energies]\label{prop:all-k-holder}
+For every integer $k \ge 2$, every $n \ge 1$, and every deterministic GHZ strategy $f, g, h : \Ftwo^n \to \Ftwo^n$ with full parity sections $S_f, S_g, S_h \subset G_n$, the winning pair count $W_n(f, g, h)$ satisfies
+\begin{equation}\label{eq:all-k-holder}
+  W_n(f, g, h)^{2k} \;\le\; 2^{2(k - 1)n}\, E_k(S_f)\, E_k(S_g).
+\end{equation}
+Taking $n \to \infty$ gives $\rho_{\mathrm{GHZ}} \le (2^{-(k+1)} b_k^*)^{\frac{1}{k}}$, equivalently $\theta_* \le 2 - \frac{k + 1 - \log_2 b_k^*}{k}$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:or-carry}(i), $(x, y) \in (\Ftwo^n)^2$ wins iff $(x + 2f(x)) + (y + 2g(y)) \in -S_h$. Writing $R_{f,g}(s) := |\{(a, b) \in S_f \times S_g : a + b = s\}|$ for $s \in G_n$, we have $W_n(f, g, h) = \sum_{s \in -S_h} R_{f,g}(s)$. Since $|-S_h| = 2^n$, Hölder's inequality with exponents $(k/(k - 1), k)$ gives
+\[
+  W_n(f, g, h)^k \;\le\; |{-S_h}|^{k - 1} \sum_{s \in -S_h} R_{f,g}(s)^k \;\le\; 2^{(k - 1)n} \sum_{s \in G_n} R_{f,g}(s)^k.
+\]
+Expanding $\sum_{s \in G_n} R_{f,g}(s)^k$ counts $2k$-tuples $(a_1, b_1, \dots, a_k, b_k) \in (S_f \times S_g)^k$ with $a_1 + b_1 = \dots = a_k + b_k$. Setting $u_j := a_j - a_1 \in G_n$ for $j = 2, \dots, k$ forces $b_j - b_1 = -u_j$ for each $j = 2, \dots, k$. For any displacement tuple $u = (u_2, \dots, u_k) \in G_n^{k-1}$, put $T_{S}(u) := |\{a \in S : a + u_2 \in S, \dots, a + u_k \in S\}|$. Substituting $a_j := a + u_j$ and $a_j' := a' + u_j$ (which satisfy $a_j - a_j' = a - a'$ for all $j$) yields
+\[
+  \sum_{u \in G_n^{k-1}} T_S(u)^2
+  \;=\; \bigl|\{(a_1, a_1', \dots, a_k, a_k') \in S^{2k} : a_1 - a_1' = \dots = a_k - a_k'\}\bigr|
+  \;=\; \sum_{d \in G_n} r_S(d)^k \;=\; E_k(S).
+\]
+By Cauchy--Schwarz over $u \in G_n^{k-1}$,
+\[
+  \sum_{s \in G_n} R_{f,g}(s)^k \;=\; \sum_{u \in G_n^{k-1}} T_{S_f}(u)\, T_{S_g}(-u) \;\le\; \sqrt{E_k(S_f)\, E_k(S_g)}.
+\]
+Squaring $W_n(f,g,h)^k \le 2^{(k-1)n}\sqrt{E_k(S_f) E_k(S_g)}$ yields~\eqref{eq:all-k-holder}. Dividing by $4^{2kn} = 2^{4kn}$ gives $(W_n / 4^n)^{2k} \le 2^{-(2k + 2)n} E_k(S_f) E_k(S_g)$; taking $2kn$-th roots as $n \to \infty$ gives $\rho_{\mathrm{GHZ}} \le (2^{-(k+1)} b_k^*)^{1/k}$, since $(E_k(S_f) E_k(S_g))^{1/(2kn)} \le (b_k^*)^{1/k}$.
+\end{proof}
+
+\section{Parity-Section \texorpdfstring{$L^k$}{L\^k} Difference Energies and Exact Shannon Upper Bounds}
+\label{sec:shannon-upper}
+
+\noindent\textbf{Ambient-space contrast with Section~\ref{sec:ghz-zerosum}.} Before proving upper bounds on $E_k(S_f)$, we highlight a crucial structural distinction from Section~\ref{sec:ghz-zerosum}. In Section~\ref{sec:ghz-zerosum}, zero-sum triples $X_1 + X_2 + X_3 = 0$ drawn from three parity sections $(S_f, S_g, S_h)$ are \emph{difference-injective} (Theorem~\ref{thm:grenfell-eq6}(i)): $X_1 - X_2$ uniquely determines $(X_1, X_2)$. By contrast, $E_k(S_f) = |\{(a_1, b_1, \dots, a_k, b_k) \in S_f^{2k} : a_1 - b_1 = \dots = a_k - b_k\}|$ measures $2k$-term equal-difference collisions inside a \emph{single} section $S_f$, where difference injectivity fails maximally (for instance $r_{S_f}(0) = 2^n$, and on the cube $\{0,1\}^n$ differences have multiplicities $2^{n - \|d\|_1}$). Consequently, generic $C_{3b}$ certificates that rely on difference-injective derandomization do \emph{not} bound $E_k(S_f)$; every sound entropic bound on $E_k(S_f)$ must allow unbounded multiplicity of $A + B = X_1 - Y_1$ and rely solely on parity-section closure ($2v \to v$ for $v \in S_f$) and $2$-torsion subgroup capacities.
+
+\subsection{Coset-simplex convexity, self-dual bound, and the \texorpdfstring{$n = 3$}{n = 3} slicing jump}
+\label{subsec:coset-jump}
+
+Define the compact convex \emph{coset-simplex polytope}
+\[
+  \mathcal{P}_n \;:=\; \Bigl\{\psi : G_n \to \R_{\ge 0} \;\Big|\; \sum_{u \in \{0,2\}^n} \psi(x + u) = 1 \ \ \forall\, x \in \{0,1\}^n\Bigr\} \;\cong\; (\Delta_{2^n - 1})^{2^n},
+\]
+whose $2^{n 2^n}$ extreme points are precisely the indicator functions $1_{S_f}$ of full parity sections $S_f \subset G_n$. Extending $E_2(\psi) := \sum_{d \in G_n} (\sum_{a \in G_n} \psi(a)\psi(a - d))^2 = 4^{-n} \sum_{\xi \in G_n} |\widehat{\psi}(\xi)|^4$ to $\mathcal{P}_n$, we obtain:
+
+\begin{theorem}[Coset-simplex equivalence, self-dual bound, and $1$-step section slicing jump]\label{thm:coset-simplex-jump}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Vertex attainment on $\mathcal{P}_n$.} For every $n \ge 1$, $\psi \mapsto E_2(\psi)$ is convex on $\mathcal{P}_n$, and therefore $\max_{\psi \in \mathcal{P}_n} E_2(\psi) = \max_{f : \Ftwo^n \to \Ftwo^n} E_2(S_f)$.
+  \item \emph{Self-dual autocorrelation bound.} For every $n \ge 1$ and every $f : \Ftwo^n \to \Ftwo^n$,
+  \begin{equation}\label{eq:self-dual}
+    E_2(S_f) \;\le\; \frac{1}{2}\cdot 8^n + \frac{1}{2}\cdot 4^n.
+  \end{equation}
+  \item \emph{True-section $1$-step inductive jump.} For any full parity section $S_f \subset G_n$ ($n \ge 1$), projecting its two coordinate-$1$ parity slices $\{z \in S_f : z_1 \in \{0,2\}\}$ and $\{z \in S_f : z_1 \in \{1,3\}\}$ onto coordinates $(2, \dots, n)$ defines two full parity sections $s_0, s_1 \subset G_{n-1}$ (with $E_2(s_0) = E_2(s_1) := 1$ at $n = 1$). The exact maximum $1$-step true-section ratio $R_n := \max_{f : \Ftwo^n \to \Ftwo^n} \bigl[2 E_2(S_f) / (E_2(s_0) + E_2(s_1))\bigr]$ satisfies
+  \begin{equation}\label{eq:r123}
+    R_1 \;=\; 6, \qquad R_2 \;=\; 6, \qquad R_3 \;=\; \frac{216}{28} \;=\; \frac{54}{7}.
+  \end{equation}
+  Consequently, for any constants $c \ge 0$ and $0 \le \alpha < 6$, the shifted $1$-step ratio $\sup_f \bigl[(E_2(S_f) + c\,\alpha^n) / (\frac12(E_2(s_0)+E_2(s_1)) + c\,\alpha^{n-1})\bigr]$ has $\liminf_{n \to \infty} \ge 54/7 > 7.714285$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), each linear functional $\psi \mapsto \operatorname{Re}\widehat{\psi}(\xi)$ and $\psi \mapsto \operatorname{Im}\widehat{\psi}(\xi)$ is real-linear on $\R^{G_n}$, so $\psi \mapsto |\widehat{\psi}(\xi)|^4 = ((\operatorname{Re}\widehat{\psi}(\xi))^2 + (\operatorname{Im}\widehat{\psi}(\xi))^2)^2$ is convex as the composition of the convex Euclidean norm squared with the non-decreasing convex square on $[0,\infty)$. Summing over $\xi \in G_n$ shows that $E_2$ is convex on the compact polytope $\mathcal{P}_n$; by Bauer's Maximum Principle, $E_2$ attains its maximum at an extreme point $1_{S_f}$.
+
+For~(ii), normalize $\gamma(z) := 2^{-n} r_{S_f}(z) \ge 0$, so $E_2(S_f) = 4^n \sum_{z \in G_n} \gamma(z)^2$. By~\eqref{eq:section-basic}, $\gamma(0) = 1$ and $\gamma(2u) = 0$ for $u \in \{0,1\}^n \setminus \{0\}$. For every non-zero parity $x \in \{0,1\}^n \setminus \{0\}$, every element $z \in x + 2 G_n$ satisfies $2z \ne 0$, hence $z \ne -z$, while $-z$ lies in the same mod-$2$ coset $x + 2 G_n$ and satisfies $\gamma(-z) = \gamma(z)$. Partitioning $x + 2 G_n$ into $2^{n-1}$ disjoint inverse pairs $\{z_j, -z_j\}$ with weights $y_j := \gamma(z_j) \ge 0$,~\eqref{eq:section-basic} gives $2 \sum_{j=1}^{2^{n-1}} y_j = 1$, hence $\sum_{z \in x + 2 G_n} \gamma(z)^2 = 2 \sum_{j=1}^{2^{n-1}} y_j^2 \le 2 (\sum_j y_j)^2 = \frac12$. Summing over the $2^n - 1$ non-zero parities $x$ yields $E_2(S_f) \le 4^n(1 + \frac12(2^n - 1)) = \frac12(8^n + 4^n)$.
+
+For~(iii), note first that translating $S_f$ by $-2 f(0) \in 2 G_n$ and applying the group automorphism $\Phi_M(z) := z + 2 M(z \bmod 2) \in \mathrm{Aut}(G_n)$ for $M \in M_n(\Ftwo)$ ($M(e_j) = f(e_j) \oplus f(0)$) preserve $E_k(S_f)$ for all $k \ge 2$ while fixing $f(0) = f(e_1) = \dots = f(e_n) = 0$. In \nolinkurl{verifiers/verify_parity_section_energies.py}, exhaustive evaluation of all $4$ sections at $n = 1$ ($\max E_2 = 6 = R_1$), all $4^4 = 256$ sections at $n = 2$ ($E_2(S_f) \in \{28, 36\}$, $R_2 = 6$), and all $8^4 = 4{,}096$ gauge-reduced sections at $n = 3$ ($\max_{G_3} E_2 = 216$, $\max_{G_3} E_3 = 1{,}000$), together with an explicit section $S_{f_3} \subset G_3$ achieving $E_2(S_{f_3}) = 216$ whose two $2$-dimensional coordinate-$1$ slices $s_0, s_1 \subset G_2$ both attain the minimum bent energy $E_2(s_0) = E_2(s_1) = 28$, proves $R_3 = 216/28 = 54/7$. Tensoring $S_{f_3}$ with $\{0, 1\}^{n - 3} \subset G_{n - 3}$ for $n \ge 3$ produces a full section in $G_n$ of energy $216 \cdot 6^{n-3}$ whose coordinate-$1$ slices both have energy $28 \cdot 6^{n-3}$; because $\alpha < 6$, $(216 \cdot 6^{n-3} + c\,\alpha^n)/(28 \cdot 6^{n-3} + c\,\alpha^{n-1}) \to 216/28 = 54/7$ as $n \to \infty$.
+\end{proof}
+
+\subsection{Single-copy hash-free \texorpdfstring{$11/4$}{11/4} bound and scale-\texorpdfstring{$12$}{12} \texorpdfstring{\texttt{Q7}}{Q7} proof of \texorpdfstring{$E_2(S_f) \le 2^{(8/3)n}$}{E\_2(S\_f) <= 2\^((8/3)n)}}
+\label{subsec:shannon-8-3}
+
+Before introducing multi-copy couplings, we show that a five-step single-copy Shannon telescoping argument over arbitrary $4$-term difference tuples on $G_m$ already beats~\eqref{eq:self-dual} exponentially ($2^{11/4} \approx 6.727171 < 8$), with sharp carry coefficient~$13$:
+
+\begin{theorem}[Single-copy hash-free four-term entropy bound on $(\Z/4\Z)^m$]\label{thm:hash-free-11-4}
+Let $m \ge 1$ and let $(X_1, X_2, X_3, X_4)$ be any finitely supported $G_m^4$-valued random $4$-tuple satisfying $X_1 - X_2 = X_3 - X_4$. Set $H_{\mathrm{quad}} := H(X_1, X_2, X_3)$, $P_4 := \frac14\sum_{i=1}^4 H(2 X_i)$, and $A_4 := \frac14\sum_{i=1}^4 H(X_i \mid 2 X_i)$. Then
+\begin{equation}\label{eq:4h-11p-13a}
+  4 H_{\mathrm{quad}} \;\le\; 11 P_4 + 13 A_4,
+\end{equation}
+with exact equality $24 m = 11 m + 13 m$ when $(X_1, X_2, X_3) \sim \mathrm{Unif}(G_m^3)$ and $X_4 = X_3 - X_1 + X_2$. In particular, for every $n \ge 1$ and every $f : \Ftwo^n \to \Ftwo^n$, $E_2(S_f) \le 2^{\frac{11}{4} n}$.
+\end{theorem}
+
+\begin{proof}
+We sum five pure-Shannon inequalities on $G_m$ (verified as Howell-submodule identities in \nolinkurl{verifiers/verify_parity_section_energies.py}), using $X_4 = -X_1 + X_2 + X_3$:
+\begin{align}
+  H(X_1 - X_3,\, X_2 + X_3) &\;\le\; H(X_1 - X_3) + H(X_2 + X_3), \label{eq:hf1}\\
+  H_{\mathrm{quad}} + H(X_2 + X_3) &\;\le\; H(X_2, X_3) + H(X_1, X_4), \label{eq:hf2}\\
+  H_{\mathrm{quad}} + H(X_1 - X_3) &\;\le\; H(X_1, X_3) + H(X_2, X_4), \label{eq:hf3}\\
+  H_{\mathrm{quad}} + H(X_1 - X_2 + 2 X_3) &\;\le\; H(X_1 - X_3,\, X_2 + X_3) + H(X_3, X_4), \label{eq:hf4}\\
+  H_{\mathrm{quad}} &\;\le\; H(X_1) + H(X_1 - X_2 + 2 X_3) + H(X_2 \mid 2 X_2) + H(X_3 \mid 2 X_3). \label{eq:hf5}
+\end{align}
+Let us verify each step on $G_m$:~\eqref{eq:hf1} is subadditivity. In~\eqref{eq:hf2}, $(X_2, X_3)$ and $(X_1, X_4) = (X_1, -X_1 + X_2 + X_3)$ jointly determine $(X_1, X_2, X_3)$ and share the common function $X_2 + X_3 = X_1 + X_4$, so submodularity gives~\eqref{eq:hf2}. Similarly, in~\eqref{eq:hf3}, $(X_1, X_3)$ and $(X_2, X_4)$ jointly determine $(X_1, X_2, X_3)$ and share $X_1 - X_3 = X_2 - X_4$. In~\eqref{eq:hf4}, $(X_1 - X_3, X_2 + X_3)$ and $(X_3, X_4)$ jointly determine $(X_1, X_2, X_3)$, while $(X_1 - X_3) - (X_2 + X_3) = X_1 - X_2 - 2 X_3 \equiv X_1 - X_2 + 2 X_3 \pmod 4$ (using $-2 X_3 \equiv 2 X_3$ in $G_m$) agrees with $X_3 - X_4 + 2 X_3 = X_1 - X_2 + 2 X_3$, so submodularity gives~\eqref{eq:hf4}. Finally, for~\eqref{eq:hf5}, given $(X_1, U)$ with $U := X_1 - X_2 + 2 X_3$, multiplying $U$ by~$2$ in $G_m$ kills $2(2 X_3) = 4 X_3 = 0$ and gives $2 X_2 = 2 X_1 - 2 U$, so $2 X_2$ is determined by $(X_1, U)$. Conditioning next on $X_2$ costs $H(X_2 \mid X_1, U) \le H(X_2 \mid 2 X_2)$, after which $(X_1, X_2, U)$ determines $2 X_3 = U - X_1 + X_2$, so conditioning finally on $X_3$ costs $H(X_3 \mid X_1, X_2, U) \le H(X_3 \mid 2 X_3)$, proving~\eqref{eq:hf5}.
+
+Adding~\eqref{eq:hf1}--\eqref{eq:hf5} cancels $H(X_1 - X_3)$, $H(X_2 + X_3)$, $H(X_1 - X_3, X_2 + X_3)$, and $H(X_1 - X_2 + 2 X_3)$ identically, leaving
+\[
+\begin{aligned}
+  4 H_{\mathrm{quad}} \;\le\;\; &H(X_1) + H(X_2 \mid 2 X_2) + H(X_3 \mid 2 X_3) + H(X_2, X_3) \\
+  &+ H(X_1, X_4) + H(X_1, X_3) + H(X_2, X_4) + H(X_3, X_4).
+\end{aligned}
+\]
+Bounding each of the five pair entropies by subadditivity ($H(X_i, X_j) \le H(X_i) + H(X_j)$) gives coefficients $(3, 2, 3, 3)$ on $(H(X_1), H(X_2), H(X_3), H(X_4))$ (sum~$11$) plus $H(X_2 \mid 2 X_2) + H(X_3 \mid 2 X_3)$ (sum~$2$). Averaging over the dihedral symmetry group of $X_1 - X_2 = X_3 - X_4$ (generated by $(X_1, X_2, X_3, X_4) \mapsto (X_3, X_4, X_1, X_2)$ and $(X_1, X_2, X_3, X_4) \mapsto (X_2, X_1, X_4, X_3)$, which acts transitively on $\{1,2,3,4\}$ and leaves $H_{\mathrm{quad}} = H(X_1, X_2, X_3, X_4)$, $P_4$, and $A_4$ invariant) gives $4 H_{\mathrm{quad}} \le 11 \cdot \frac14\sum_{i=1}^4 H(X_i) + 2 A_4 = 11(P_4 + A_4) + 2 A_4 = 11 P_4 + 13 A_4$. Taking $(X_1, X_2, X_3, X_4)$ uniform on $\{(a,b,c,d) \in S_f^4 : a - b = c - d\} \subset G_n^4$ gives $H_{\mathrm{quad}} = \log_2 E_2(S_f)$, $A_4 = 0$, and $P_4 \le n$, hence $E_2(S_f) \le 2^{\frac{11}{4} n}$.
+\end{proof}
+
+To push the upper exponent from $11/4 = 2.75$ down to $8/3 \approx 2.666667$, we express $\log_2 E_k(S_f)$ directly in terms of a single pair $(A, B) \in S_f \times (-S_f)$ and couple $(A, B)$ through Ruzsa's seven-pair conditional-copy tree \texttt{Q7}~\cite{Iqbal2026f} \emph{without} difference injectivity.
+
+\begin{lemma}[Variational entropy representation of $E_k(S_f)$]\label{lem:ek-entropy}
+Fix $k \ge 2$, $n \ge 1$, and a full parity section $S_f \subset G_n$. Draw $(X_1, Y_1, \dots, X_k, Y_k)$ uniformly from $\mathcal{Q}_k(S_f) := \{(a_1, b_1, \dots, a_k, b_k) \in S_f^{2k} : a_1 - b_1 = \dots = a_k - b_k\}$, and set $(A, B) := (X_1, -Y_1) \in S_f \times (-S_f)$, so that $A + B = X_1 - Y_1 =: \Delta$. Then
+\begin{equation}\label{eq:ek-ent}
+  \log_2 E_k(S_f) \;=\; k H(A, B) - (k - 1) H(A + B).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $|\mathcal{Q}_k(S_f)| = \sum_{d \in G_n} r_{S_f}(d)^k = E_k(S_f)$, the uniform distribution on $\mathcal{Q}_k(S_f)$ has joint entropy $H(X_1, Y_1, \dots, X_k, Y_k) = \log_2 E_k(S_f)$. Conditional on $\Delta = d$ (whenever $r_{S_f}(d) > 0$), the $k$ pairs $(X_1, Y_1), \dots, (X_k, Y_k)$ are independent and identically distributed uniformly over $\{(a, b) \in S_f^2 : a - b = d\}$. Since $\Delta = X_1 - Y_1 = A + B$ is a deterministic function of $(A, B) = (X_1, -Y_1)$, the chain rule gives
+\begin{align*}
+  \log_2 E_k(S_f) &\;=\; H(\Delta) + \sum_{j=1}^k H(X_j, Y_j \mid \Delta) \\
+  &\;=\; H(A + B) + k\bigl(H(A, B) - H(A + B)\bigr) \;=\; k H(A, B) - (k - 1) H(A + B).\qedhere
+\end{align*}
+\end{proof}
+
+Starting from $(A, B) \in S_f \times (-S_f)$ with sum $\Delta = A + B$, construct the three-stage conditional-copy coupling $(A, B, C, D, T)$ on $G_n^5$ by:
+\begin{enumerate}[label=\textup{(CI\arabic*)},leftmargin=*]
+  \item Draw $C$ conditionally independent of $B$ given $A$ with $(A, C) \stackrel{d}{=} (A, B)$ ($I(B; C \mid A) = 0$).
+  \item Draw $D$ conditionally independent of $A$ given $(B, C)$ with $(D, B, C) \stackrel{d}{=} (A, B, C)$ ($I(A; D \mid B, C) = 0$).
+  \item Draw $(A', B')$ conditionally independent of $(A, B)$ given $(A + B, C, D)$ with $(A', B', C, D) \stackrel{d}{=} (A, B, C, D)$ ($A' + B' = A + B$), and set $T := A' - A = B - B' \in G_n$ ($I(A, B; T \mid A + B, C, D) = 0$).
+\end{enumerate}
+The resulting five variables $(A, B, C, D, T)$ induce seven identically distributed copies of $(A, B)$:
+\begin{equation}\label{eq:q7-pairs}
+  (A, B),\quad (A, C),\quad (D, B),\quad (D, C),\quad (A + T, B - T),\quad (A + T, C),\quad (D, B - T),
+\end{equation}
+and obey the conditional-copy involutions $\phi_{\mathrm{step2}}(A,B,C,D,T) = (A + T, B - T, C, D, -T)$ (acting linearly on forms $w_0 A + w_1 B + w_2 C + w_3 D + w_4 T$ via $(w_0,w_1,w_2,w_3,w_4) \mapsto (w_0,w_1,w_2,w_3,w_0 - w_1 - w_4) \bmod 4$), $\phi_{BC}(A,B,C,D) = (A,C,B,D)$, and $\phi_{AD}(A,B,C,D) = (D,B,C,A)$. Crucially, every individual coordinate appearing in~\eqref{eq:q7-pairs}---namely $A, D, A + T \in S_f$ and $B, C, B - T \in -S_f$---is supported on a parity section of size $2^n$ (so $2 U$ determines $U$ and $H(U) \le n$), whereas any purely $2$-torsion submodule $V \le 2 G_n^5$ of $\Ftwo$-rank $r$ takes at most $2^{r n}$ values in $(2 G_n)^5$ and therefore satisfies $H(V) \le r n$. No capacity bound on $A + B$ and no difference-injectivity closure are assumed.
+
+\begin{theorem}[Unconditional $2^{(8/3)n}$ upper bound on parity-section additive energy]\label{thm:q7-8-3}
+For every $n \ge 1$ and every deterministic map $f : \Ftwo^n \to \Ftwo^n$, the seven-pair coupling $(A, B, C, D, T)$ of $(A, B) = (X_1, -Y_1)$ under $\mathrm{Unif}(\mathcal{Q}_2(S_f))$ satisfies an exact $19$-inequality, $20$-equality scale-$12$ pure-integer Shannon identity (\textup{\texttt{verifiers/\allowbreak cert\_\allowbreak q7\_\allowbreak k2\_\allowbreak 8\_\allowbreak 3.json}}) of the form
+\begin{equation}\label{eq:q7-8-3-id}
+  24 H(A,B) - 12 H(A+B) + \sum_{r=1}^{16} w_r I(U_r; V_r \mid W_r)
+  = 16 H(D) + 2 H(2D+2T) + 7 H(B,C) \le 32 n,
+\end{equation}
+where $w_r \in \Z_{>0}$. Dividing by~$12$ and applying Lemma~\ref{lem:ek-entropy} at $k = 2$ proves unconditionally that
+\begin{equation}\label{eq:e2-8-3}
+  E_2(S_f) \;\le\; 2^{\frac{8}{3} n} \;=\; \bigl(4\sqrt[3]{4}\bigr)^n \;\approx\; 6.3496042079^n \qquad \forall\, n \ge 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+In~\eqref{eq:q7-8-3-id}, $D \in S_f$ has $|S_f| = 2^n$ ($H(D) \le n$), $2D + 2T = 2(D + T) \in 2 G_n$ is a rank-$1$ $2$-torsion vector taking at most $2^n$ values ($H(2D + 2T) \le n$), and $(B, C) \in (-S_f)^2$ takes at most $4^n$ values ($H(B, C) \le 2n$), giving $16 n + 2 n + 7(2n) = 32 n$. In \nolinkurl{verifiers/verify_parity_section_energies.py}, every submodule flat in \nolinkurl{verifiers/cert_q7_k2_8_3.json} is reduced to canonical Howell normal form over $(\Z/4\Z)^5$ under the $14$ section-closure rules $2 x_j \to x_j, 2 y_j \to y_j$ of~\eqref{eq:q7-pairs}; every submodularity meet $V_1 \cap V_2$ is verified independently via Pontryagin annihilators $(V_1^\perp + V_2^\perp)^\perp$; every symmetry and conditional-independence equality~\textup{(CI1)}--\textup{(CI3)} is verified algebraically; and all intermediate flat coefficients cancel to zero in exact \texttt{Fraction} arithmetic, leaving $2 H(A, B) - H(A + B) \le \frac{32}{12} n = \frac{8}{3} n$.
+\end{proof}
+
+\subsection{First unconditional bounds and \texorpdfstring{\texttt{Q7}}{Q7} certificate for Grenfell's cubic energy \texorpdfstring{$E_3(S_f)$}{E\_3(S\_f)}}
+\label{subsec:cubic-11-3}
+
+We now turn to Grenfell's cubic difference energy $E_3(S_f)$~\cite{GrenfellCubic} and general $E_k(S_f)$ ($k \ge 3$). Both an elementary finite-$n$ interpolation from Theorem~\ref{thm:q7-8-3} and a direct scale-$6$ \texttt{Q7} pure-Shannon certificate establish the unconditional exponent $11/3$:
+
+\begin{theorem}[Coset-symmetry difference cap and unconditional cubic energy bounds]\label{thm:cubic-11-3}
+Let $n \ge 1$ and let $S_f \subset G_n$ be any full parity section.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Non-zero difference cap and finite-$n$ interpolation.} For every $d \in G_n \setminus \{0\}$,
+  \begin{equation}\label{eq:rd-cap}
+    r_{S_f}(d) \;\le\; 2^{n - 1}.
+  \end{equation}
+  Consequently, for every integer $k \ge 2$,
+  \begin{equation}\label{eq:ek-interp}
+    E_k(S_f) \;\le\; 2^{kn} + 2^{(k - 2)(n - 1)}\bigl(E_2(S_f) - 4^n\bigr)
+    \;\le\; \frac{1}{2^{k - 2}}\cdot 2^{\frac{3k + 2}{3} n} + \left(1 - \frac{1}{2^{k - 2}}\right) 2^{kn}.
+  \end{equation}
+  In particular, at $k = 3$, Grenfell's cubic difference energy satisfies for all $n \ge 1$ (with equality in the first inequality at $n = 1$, where $8 + 1(6 - 4) = 10 = E_3(\{0,1\})$):
+  \begin{equation}\label{eq:e3-finite}
+    E_3(S_f) \;\le\; 8^n + 2^{n - 1}\bigl(E_2(S_f) - 4^n\bigr)
+    \;\le\; \frac{1}{2}\cdot 2^{\frac{11}{3} n} + \frac{1}{2}\cdot 8^n \;\le\; 2^{\frac{11}{3} n} \;\approx\; 12.69920842^n.
+  \end{equation}
+  \item \emph{Direct scale-$6$ \textup{\texttt{Q7}} pure-Shannon certificate.} Under $\mathrm{Unif}(\mathcal{Q}_3(S_f))$, the seven-pair \textup{\texttt{Q7}} coupling of $(A, B) = (X_1, -Y_1)$ satisfies an exact $17$-inequality, $26$-equality scale-$6$ pure-integer Shannon identity (\textup{\texttt{verifiers/\allowbreak cert\_\allowbreak q7\_\allowbreak k3\_\allowbreak 11\_\allowbreak 3.json}}):
+  \begin{equation}\label{eq:q7-11-3-id}
+    18 H(A,B) - 12 H(A+B) + \sum_{r=1}^{14} w_r' I(U_r'; V_r' \mid W_r')
+    = 8 H(D) + 6 H(C) + 4 H(B,C) \le 22 n,
+  \end{equation}
+  independently certifying $\log_2 E_3(S_f) = 3 H(A, B) - 2 H(A + B) \le \frac{22}{6} n = \frac{11}{3} n$ (and, more generally, $k H(A, B) - (k - 1) H(A + B) = \bigl(2 H(A, B) - H(A + B)\bigr) + (k - 2) H(A \mid A + B) \le \frac{3k + 2}{3} n$ for all $k \ge 2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), let $d \in G_n \setminus \{0\}$. If $d \in 2 G_n \setminus \{0\}$, then $r_{S_f}(d) = 0 \le 2^{n-1}$ by~\eqref{eq:section-basic}. If $d \notin 2 G_n$, then $2d \ne 0$, so $d$ and $-d$ are \emph{distinct} elements belonging to the same mod-$2$ coset $d + 2 G_n$, and $r_{S_f}(-d) = r_{S_f}(d)$. By~\eqref{eq:section-basic},
+\[
+  2\, r_{S_f}(d) \;=\; r_{S_f}(d) + r_{S_f}(-d) \;\le\; \sum_{u \in \{0,2\}^n} r_{S_f}(d + u) \;=\; 2^n,
+\]
+proving~\eqref{eq:rd-cap}. Separating $d = 0$ ($r_{S_f}(0)^k = 2^{kn}$ and $r_{S_f}(0)^2 = 4^n$) and applying $r_{S_f}(d)^k \le (2^{n-1})^{k-2} r_{S_f}(d)^2$ for every $d \ne 0$ gives the first inequality in~\eqref{eq:ek-interp}; substituting $E_2(S_f) \le 2^{\frac83 n}$ from Theorem~\ref{thm:q7-8-3} and noting $2^{(k-2)(n-1)}(2^{\frac83 n} - 4^n) = 2^{-(k-2)} 2^{\frac{3k+2}{3}n} - 2^{-(k-2)} 2^{kn}$ yields the second inequality in~\eqref{eq:ek-interp} and~\eqref{eq:e3-finite}. At $n = 1$, $E_2(\{0,1\}) = 6$, so $8^1 + 2^0(6 - 4) = 10 = 2^3 + 1^3 + 0^3 + 1^3 = E_3(\{0,1\})$.
+
+For~(ii), in~\eqref{eq:q7-11-3-id} we have $H(D) \le n$, $H(C) \le n$, and $H(B, C) \le 2n$, giving $8n + 6n + 4(2n) = 22n$; exact Howell-submodule and Pontryagin-meet telescoping of \nolinkurl{verifiers/cert_q7_k3_11_3.json} is verified in \nolinkurl{verifiers/verify_parity_section_energies.py}. Finally, since $\langle A, A + B \rangle = \langle A, B \rangle$ in $G_n^2$, $H(A, B) - H(A + B) = H(A \mid A + B) \le H(A) \le n$, which adds $(k - 2)n$ to $2 H(A, B) - H(A + B) \le \frac83 n$ for all $k \ge 2$.
+\end{proof}
+
+\section{All-\texorpdfstring{$k$}{k} Babenko--Beckner Lower Bounds and Arithmetic Phase Transitions}
+\label{sec:beckner}
+
+\subsection{Finite-support prime-hash proof of \texorpdfstring{$b_k^* \ge b_k^{\mathrm{Gauss}}$}{b\_k* >= b\_k\^Gauss}}
+\label{subsec:all-k-beckner}
+
+On $\R^n$, Beckner's sharp Hausdorff--Young and Young convolution constants~\cite{Babenko1961,Beckner1975} govern multilinear convolution norms of Gaussians. Over $(\Z/4\Z)^n$, one cannot evaluate continuous Gaussians directly, and small-$n$ experiments up to $n = 11$ find $\max_f E_2(S_f) = 6^n$ and $\max_f E_3(S_f) = 10^n$ (attained by the flat cube $\{0,1\}^n$). Moreover, plugging Chandler and Zong's GHZ lower bound $\rho_{\mathrm{GHZ}} \ge \sqrt{3}/2$~\cite{ChandlerGHZ,Zong2026} into Proposition~\ref{prop:all-k-holder} yields only $b_k^* \ge 2 \cdot 3^{k/2}$, which matches the cube $6$ at $k = 2$ and $18$ at $k = 4$ (coinciding with the Gaussian constant $6\sqrt{3}$ solely at $k = 3$, as noted in~\cite{GrenfellCubic}). Inspired by the $k = 1$ prime-hashed ball construction of singletaps~\cite{Singletaps2026}, we prove directly that prime-hashed truncated discrete Gaussians achieve the full Babenko--Beckner constant $b_k^{\mathrm{Gauss}}$ on $(\Z/4\Z)^n$ parity sections for \emph{every} $k \ge 2$:
+
+\begin{theorem}[All-$k$ Babenko--Beckner lower bound for parity-section $L^k$ energies]\label{thm:all-k-beckner}
+For every integer $k \ge 2$, the asymptotic parity-section $L^k$ difference-energy base~\eqref{eq:ek-def} satisfies
+\begin{equation}\label{eq:bk-gauss}
+  b_k^* \;\ge\; b_k^{\mathrm{Gauss}} \;:=\; \frac{2^{k + 2}\, k^{k/2}}{(k + 1)^{(k + 1)/2}}.
+\end{equation}
+In particular, at $k = 2$, $b_2^* \ge \frac{32}{3\sqrt{3}} \approx 6.1584028714 > 6$, bracketing $b_2^* \in \bigl[\frac{32}{3\sqrt{3}},\, 4\sqrt[3]{4}\bigr]$ within $3.10\%$.
+\end{theorem}
+
+\begin{proof}
+Fix $k \ge 2$ and $\varepsilon > 0$. We carry out the proof in three self-contained steps.
+
+\smallskip
+\noindent\emph{Step~1: Continuous Gaussian differential-entropy identity and symmetric alphabet truncation.}
+Set $\tau_k := \frac{k}{k + 1} \in (0, 1)$. Let $M_1^{(1)}, \dots, M_k^{(1)} \sim \mathcal{N}(0, \tau_k)$ and $\Delta^{(1)} \sim \mathcal{N}(0, 4(1 - \tau_k))$ be independent real Gaussians, and define $X_j^{(1)} := M_j^{(1)} + \frac12 \Delta^{(1)}$, $Y_j^{(1)} := M_j^{(1)} - \frac12 \Delta^{(1)}$ ($1 \le j \le k$). Each marginal $X_j^{(1)}, Y_j^{(1)}$ has variance $\tau_k + \frac14 \cdot 4(1 - \tau_k) = 1$, hence $X_1^{(1)} \sim \mathcal{N}(0, 1)$ with $h(X_1^{(1)}) = \frac12\log_2(2\pi e)$. Because $(M_1^{(1)}, \dots, M_k^{(1)}, \Delta^{(1)}) \mapsto (X_1^{(1)}, \dots, X_k^{(1)}, \Delta^{(1)})$ is upper unitriangular with determinant~$1$,
+\begin{align*}
+  h\bigl(X_1^{(1)}, \dots, X_k^{(1)}, \Delta^{(1)}\bigr) - (k + 1)\bigl(h(X_1^{(1)}) - 1\bigr)
+  &\;=\; \frac{k}{2}\log_2(2\pi e \tau_k) + \frac{1}{2}\log_2\bigl(2\pi e \cdot 4(1 - \tau_k)\bigr) \\
+  &\qquad - \frac{k + 1}{2}\log_2(2\pi e) + (k + 1) \\
+  &\;=\; (k + 1) + \frac{1}{2}\log_2\bigl(4 \tau_k^k (1 - \tau_k)\bigr) \;=\; \log_2 b_k^{\mathrm{Gauss}}.
+\end{align*}
+For integer half-width $L \ge 2$, define the symmetric $2L$-point alphabet $\mathcal{A}_L := \{-L + 1, \dots, L\} \subset \Z$ (invariant under the parity-reversing reflection $\tau(z) := 1 - z$, which maps even integers in $\mathcal{A}_L$ bijectively to odd integers in $\mathcal{A}_L$) and the finite $2k$-tuple domain
+\[
+  \Omega_L \;:=\; \bigl\{(x_1, y_1, \dots, x_k, y_k) \in \mathcal{A}_L^{2k} : x_1 - y_1 = \dots = x_k - y_k\bigr\},
+\]
+which is parameterized bijectively by $(x_1, \dots, x_k, \delta) \in \Z^{k+1}$ subject to $x_j \in \mathcal{A}_L$ and $x_j - \delta \in \mathcal{A}_L$ ($1 \le j \le k$). For $\sigma > 0$, equip $\Omega_L$ with the strictly positive probability mass function
+\[
+  Q_{\sigma, L}(x_1, y_1, \dots, x_k, y_k) \;:=\; \frac{1}{Z_{\sigma, L}} \exp\left(-\sum_{j=1}^k \frac{\bigl(\frac{x_j + y_j}{2} - \frac{1}{2}\bigr)^2}{2 \tau_k \sigma^2} - \frac{(x_1 - y_1)^2}{8(1 - \tau_k)\sigma^2}\right).
+\]
+Notice that $\Omega_L$ and $Q_{\sigma, L}$ are invariant under the finite group $\Gamma_k \cong S_k \times C_2 \times C_2$ (of order $m_0 := 4 \cdot k!$) generated by permuting the $k$ pairs $(x_j, y_j)$, swapping $(x_j, y_j) \mapsto (y_j, x_j)$ simultaneously for all $j = 1, \dots, k$, and reflecting $(x_j, y_j) \mapsto (1 - x_j, 1 - y_j)$ simultaneously for all $j = 1, \dots, k$. By $S_k$ and global $(x, y)$-swap invariance, all $2k$ coordinates under $Q_{\sigma, L}$ share the identical $1\mathrm{D}$ marginal $\mu_{\sigma, L}$ on $\mathcal{A}_L$; by global $\tau$-reflection invariance, $\mu_{\sigma, L}(1 - z) = \mu_{\sigma, L}(z)$, so $\mu_{\sigma, L}(z \equiv 0 \bmod 2) = \mu_{\sigma, L}(z \equiv 1 \bmod 2) = \frac12$ and $A(\mu_{\sigma, L}) := H_{\mu_{\sigma, L}}(Z \mid Z \bmod 2) = H(\mu_{\sigma, L}) - 1$ holds \emph{exactly} for every $\sigma > 0$ and $L \ge 2$. Rescaling $(u_j, v) = ((x_j - \frac12)/\sigma, \delta/\sigma)$, standard Riemann-sum convergence and Gaussian tail decay as $L/\sigma \to \infty$ and $\sigma \to \infty$ give $H(Q_{\sigma, L}) = (k + 1)\log_2 \sigma + h(X_1^{(1)}, \dots, X_k^{(1)}, \Delta^{(1)}) + o(1)$ and $H(\mu_{\sigma, L}) = \log_2 \sigma + h(X_1^{(1)}) + o(1)$. Hence we may fix $L \ge 2$ and $\sigma > 0$ such that $H(Q_{\sigma, L}) - (k + 1) A(\mu_{\sigma, L}) \ge \log_2 b_k^{\mathrm{Gauss}} - \varepsilon/2$.
+
+\smallskip
+\noindent\emph{Step~2: Full-support $\Gamma_k$-symmetric empirical types and absence of in-span parity collisions.}
+Let $n$ run through multiples of $m_0 |\Omega_L|$. Rounding the $\Gamma_k$-orbit masses of $Q_{\sigma, L}$ to integer multiples of $m_0 / n$ with every $w \in \Omega_L$ assigned mass $Q^{(n)}(w) \ge 1/n$ gives a $\Gamma_k$-invariant rational type $Q^{(n)}$ on $\Omega_L$ converging to $Q_{\sigma, L}$ as $n \to \infty$, with shared $1\mathrm{D}$ marginal type $\mu^{(n)}$ satisfying $\mu^{(n)}(\text{even}) = \mu^{(n)}(\text{odd}) = \frac12$ ($n$ is even since $4 \mid m_0$) and $H(Q^{(n)}) - (k + 1)(H(\mu^{(n)}) - 1) \ge \log_2 b_k^{\mathrm{Gauss}} - \varepsilon$ for all sufficiently large $n$. Let $\mathcal{T}_Q^{(n)} \subset \Omega_L^n$ be the exact empirical type class of $Q^{(n)}$, and let $\mathcal{T}_\mu^{(n)} \subset \mathcal{A}_L^n$ be the marginal type class of $\mu^{(n)}$; then $|\mathcal{T}_Q^{(n)}| = 2^{n(H(Q^{(n)}) - o(1))}$, every $w = (x_1, y_1, \dots, x_k, y_k) \in \mathcal{T}_Q^{(n)}$ has $x_j, y_j \in \mathcal{T}_\mu^{(n)}$ ($1 \le j \le k$), and every single-coordinate pattern in $\Omega_L$ appears at least $n \cdot (1/n) = 1$ time among the $n$ coordinates of $w$. Moreover, every $z \in \mathcal{T}_\mu^{(n)}$ has Hamming parity weight $n/2$; by coordinate-permutation symmetry of $\mathcal{T}_\mu^{(n)}$, all $\binom{n}{n/2} \ge \frac{2^n}{n + 1}$ balanced parities $\pi \in \Ftwo^n$ have equal fiber size in $\mathcal{T}_\mu^{(n)}$ bounded by
+\begin{equation}\label{eq:fiber-cap}
+  \bigl|\mathcal{F}_\pi^{(n)}\bigr| \;:=\; \bigl|\{z \in \mathcal{T}_\mu^{(n)} : z \bmod 2 = \pi\}\bigr|
+  \;\le\; \frac{|\mathcal{T}_\mu^{(n)}|}{2^n / (n + 1)} \;\le\; (n + 1)\, 2^{n(H(\mu^{(n)}) - 1)}.
+\end{equation}
+
+Fix any tuple $w = (x_1, y_1, \dots, x_k, y_k) \in \mathcal{T}_Q^{(n)}$ with difference $\delta := x_1 - y_1 \in \Z^n$. Because $\Omega_L$ contains the $k$ patterns $(\delta = 0, x = e_r)$ ($1 \le r \le k$) and the pattern $(\delta = 1, x = (1,\dots,1))$ (as $\{0,1\} \subseteq \mathcal{A}_L$), restricting the $(k + 1)$ column vectors $(x_1,\, x_2 - x_1,\, \dots,\, x_k - x_1,\, \delta)$ to those $(k + 1)$ coordinates of $w$ yields a $(k + 1) \times (k + 1)$ integer matrix of determinant~$+1$ (adding rows $2,\dots,k$ to row~$1$ and subtracting row~$1$ from row~$k + 1$ produces $I_{k+1}$), whose bottom-right $k \times k$ block on $(x_2 - x_1, \dots, x_k - x_1, \delta)$ is already $I_k$. In particular, $x_2 - x_1, \dots, x_k - x_1, \delta$ are $\Fp$-linearly independent for \emph{every} prime $p$.
+
+Next, let $z_0 \in \{x_1, y_1, \dots, x_k, y_k\}$ and suppose $z' \in \mathcal{A}_L^n$ satisfies $z' \equiv z_0 \pmod 2$ and $z' - z_0 \in \spn_\Q(x_2 - x_1, \dots, x_k - x_1, \delta)$. Since $z_0 \in \{x_r, x_r - \delta\}$, we may write $z' = \sum_{j=1}^k \alpha_j x_j + \beta \delta$ with $\alpha_1, \dots, \alpha_k, \beta \in \Q$ and $\sum_{j=1}^k \alpha_j = 1$. We claim that $z' = z_0$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+  \item Evaluating $z'$ at the coordinate of $w$ with $(\delta = 0, x = e_j)$ gives $\alpha_j \in \mathcal{A}_L \subset \Z$ for each $j = 1, \dots, k$; evaluating at $(\delta = 1, x = (1,\dots,1))$ gives $1 + \beta \in \Z$, so $\beta \in \Z$.
+  \item Evaluate $z'$ at the coordinate of $w$ where $\delta = 0$ and $x_j = L$ if $\alpha_j > 0$, while $x_j = -L + 1$ if $\alpha_j \le 0$ (which lies in $\Omega_L$ since $y_j = x_j \in \mathcal{A}_L$). At this coordinate, $z'$ equals
+  \[
+    L \sum_{\alpha_j > 0} \alpha_j + (L - 1)\sum_{\alpha_j < 0} |\alpha_j|
+    \;=\; \Bigl(L - \frac{1}{2}\Bigr)\sum_{j=1}^k |\alpha_j| + \frac{1}{2}\sum_{j=1}^k \alpha_j
+    \;=\; \Bigl(L - \frac{1}{2}\Bigr)\sum_{j=1}^k |\alpha_j| + \frac{1}{2}.
+  \]
+  Because $\alpha_j \in \Z$ and $\sum_{j=1}^k \alpha_j = 1$, either $\sum_{j=1}^k |\alpha_j| = 1$ or $\sum_{j=1}^k |\alpha_j| \ge 3$; the latter gives $(L - \frac12)\cdot 3 + \frac12 = 3L - 1 > L$ (since $L \ge 2$), contradicting $z' \in \mathcal{A}_L^n$. Thus $\alpha = e_{r_0}$ for a unique $r_0 \in \{1, \dots, k\}$, so $z' = x_{r_0} + \beta \delta$.
+  \item Evaluating $z' = x_{r_0} + \beta \delta \in \mathcal{A}_L^n$ at $(\delta = 1, x = (L,\dots,L)) \in \Omega_L$ gives $L + \beta \le L$ ($\beta \le 0$), while evaluating at $(\delta = 1, x = (-L+2,\dots,-L+2)) \in \Omega_L$ (valid since $L \ge 2$ so $y_j = -L + 1 \in \mathcal{A}_L$) gives $-L + 2 + \beta \ge -L + 1$ ($\beta \ge -1$). Hence $\beta \in \{0, -1\}$, i.e., $z' \in \{x_{r_0}, y_{r_0}\}$.
+  \item Finally, $x_r$ and $y_r$ have opposite parities at $(\delta = 1, x = (1,\dots,1))$, while $\{x_r, y_r\}$ and $\{x_s, y_s\}$ ($r \ne s$) have opposite parities at $(\delta = 0, x = e_r)$. Thus $z' \equiv z_0 \pmod 2$ forces $z' = z_0$.
+\end{enumerate}
+
+\smallskip
+\noindent\emph{Step~3: Single prime hash, collision pruning, and injective mod-$4$ embedding.}
+Set $F_n := (n + 1)\, 2^{n(H(\mu^{(n)}) - 1)}$ from~\eqref{eq:fiber-cap}. By Bertrand's postulate, for all sufficiently large $n$ there exists a prime $p \in [4 k F_n,\, 8 k F_n]$ with $p > (k + 1)^{(k + 1)/2} (2L)^{k + 1}$. Draw $(\eta, b) \in \Fp^n \times \Fp$ uniformly at random, and consider the affine hash fiber $\mathcal{H}_{\eta,b} := \{z \in \mathcal{T}_\mu^{(n)} : \langle \eta, z \rangle \equiv b \pmod p\}$.
+
+For each $w = (x_1, y_1, \dots, x_k, y_k) \in \mathcal{T}_Q^{(n)}$, the event $\mathcal{E}(w) := \{x_1, y_1, \dots, x_k, y_k \in \mathcal{H}_{\eta,b}\}$ is equivalent to the $k$ $\Fp$-linearly independent homogeneous equations $\langle \eta, x_2 - x_1 \rangle \equiv \dots \equiv \langle \eta, x_k - x_1 \rangle \equiv \langle \eta, \delta \rangle \equiv 0 \pmod p$ together with $b \equiv \langle \eta, x_1 \rangle \pmod p$; hence $\Prob_{\eta,b}[\mathcal{E}(w)] = p^{-(k + 1)}$, and conditional on $\mathcal{E}(w)$, $\eta$ is uniform on $\spn_{\Fp}(x_2 - x_1, \dots, x_k - x_1, \delta)^\perp$ while $b \equiv \langle \eta, z_0 \rangle \pmod p$ for every $z_0 \in \{x_1, y_1, \dots, x_k, y_k\}$. For any rival $z' \in \mathcal{F}_{z_0 \bmod 2}^{(n)} \setminus \{z_0\}$, Step~2 showed $z' - z_0 \notin \spn_\Q(x_2 - x_1, \dots, x_k - x_1, \delta)$. Since every entry of $[x_2 - x_1, \dots, x_k - x_1, \delta, z' - z_0]$ lies in $[-(2L - 1), 2L - 1]$, Hadamard's determinant bound ensures that every $(k + 1) \times (k + 1)$ minor has integer magnitude at most $(k + 1)^{(k+1)/2} (2L - 1)^{k+1} < p$, so a non-zero $\Q$-minor remains non-zero modulo~$p$. Thus $z' - z_0 \notin \spn_{\Fp}(x_2 - x_1, \dots, x_k - x_1, \delta)$, giving $\Prob_{\eta,b}[z' \in \mathcal{H}_{\eta,b} \mid \mathcal{E}(w)] = \Prob_\eta[\langle \eta, z' - z_0 \rangle \equiv 0 \mid \mathcal{E}(w)] = p^{-1}$.
+
+Pruning from $\mathcal{H}_{\eta,b}$ every parity fiber containing two or more elements leaves a parity-unique subset $S_{\eta,b}^{\mathrm{pruned}} \subseteq \mathcal{H}_{\eta,b} \subset \Z^n$. By a union bound over the $2k$ coordinates $z_0$ of $w$ and the at most $F_n \le \frac{p}{4k}$ rival elements in $\mathcal{F}_{z_0 \bmod 2}^{(n)} \setminus \{z_0\}$,
+\[
+  \Prob_{\eta,b}\bigl[w \in (S_{\eta,b}^{\mathrm{pruned}})^{2k} \;\big|\; \mathcal{E}(w)\bigr]
+  \;\ge\; 1 - 2k \cdot \frac{p}{4k} \cdot \frac{1}{p} \;=\; \frac{1}{2}.
+\]
+Summing over $w \in \mathcal{T}_Q^{(n)}$ and fixing a deterministic pair $(\eta^*, b^*)$ attaining at least the expectation gives $E_{k, \Z^n}(S_{\eta^*,b^*}^{\mathrm{pruned}}) \ge \frac12 |\mathcal{T}_Q^{(n)}|\, p^{-(k+1)}$. Because distinct elements of $S_{\eta^*,b^*}^{\mathrm{pruned}}$ have distinct parities modulo~$2$, mod-$4$ reduction $\pi_4 : \Z^n \to G_n$ is \emph{injective} on $S_{\eta^*,b^*}^{\mathrm{pruned}}$, and $\pi_4(S_{\eta^*,b^*}^{\mathrm{pruned}})$ extends (by choosing arbitrary carries on unhit parities) to a full parity section $S_f \subset G_n$. Injectivity of $\pi_4$ on $S_{\eta^*,b^*}^{\mathrm{pruned}}$ maps distinct $\Z^n$-solutions of $a_1 - b_1 = \dots = a_k - b_k$ to distinct $G_n$-solutions in $S_f^{2k}$, so
+\[
+  b_k^* \;\ge\; \limsup_{n \to \infty} E_k(S_f)^{1/n}
+  \;\ge\; \lim_{n \to \infty} \Bigl(\frac{1}{2} |\mathcal{T}_Q^{(n)}|\, p^{-(k+1)}\Bigr)^{1/n}
+  \;=\; 2^{H(Q_{\sigma, L}) - (k + 1) A(\mu_{\sigma, L})} \;\ge\; 2^{-\varepsilon} b_k^{\mathrm{Gauss}}.
+\]
+Letting $\varepsilon \downarrow 0$ completes the proof.
+\end{proof}
+
+\begin{remark}[Intrinsic $(\Z/4\Z)$-linear split-subspace hashing]\label{rem:z4-split-hash}
+Even without lifting through $\Z^n$, intersecting typical sets of $\mu^{\otimes(n+r)}$ on $G_{n+r}$---for a perturbed $\{1,2\}$-law $\mu \approx (0.000299,\allowbreak 0.499708,\allowbreak 0.499698,\allowbreak 0.000294)$ on $\Z/4\Z$ with $A(\mu) \approx 0.007217$---with a random graph subspace $\{(u, a - M u) : u \in G_n\}$ of codimension $r = \lceil(n+r)(A(\mu)+\varepsilon)\rceil$ and pruning same-parity collisions already proves $b_2^* \ge 6.002003 > 6$. Theorem~\ref{thm:all-k-beckner} gains an additional $+2.61\%$ by exploiting torsion-free $\Z^n$ dispersion prior to mod-$4$ projection.
+\end{remark}
+
+\subsection{Unique \texorpdfstring{$k = 3$}{k = 3} GHZ tangency and the \texorpdfstring{$k = 4 \to 5$}{k = 4 -> 5} Gaussian-to-cube phase transition}
+\label{subsec:phase-transitions}
+
+Combining Proposition~\ref{prop:all-k-holder} with Theorem~\ref{thm:all-k-beckner}, the best upper bound on $\rho_{\mathrm{GHZ}}$ achievable through the $L^k$ difference-energy inequality~\eqref{eq:all-k-holder} is bounded below by the \emph{Babenko--Beckner GHZ floor}
+\begin{equation}\label{eq:rho-beckner}
+  \rho_{\mathrm{Beckner}}(k) \;:=\; \left(\frac{b_k^{\mathrm{Gauss}}}{2^{k + 1}}\right)^{\frac{1}{k}}
+  \;=\; \left[\frac{4}{k + 1}\left(\frac{k}{k + 1}\right)^k\right]^{\frac{1}{2k}} \qquad (k \ge 1).
+\end{equation}
+Meanwhile, the flat Boolean cube section $\{0, 1\} \subset \Z/4\Z$ has difference counts $(r(0), r(1), r(2), r(3)) = (2, 1, 0, 1)$, yielding $b_k^* \ge E_k(\{0, 1\}) = 2^k + 2$ for every $k \ge 2$. Both comparisons across all $k$ admit exact zero-calculus proofs formalized in Lean~4:
+
+\begin{theorem}[Unique $k = 3$ GHZ Hölder tangency and $k = 4 \to 5$ cube phase transition]\label{thm:phase-transitions}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Unique $k = 3$ tangency to $\sqrt{3}/2$.} For every integer $k \ge 1$,
+  \begin{equation}\label{eq:unique-k3}
+    (k + 1)\bigl(3(k + 1)\bigr)^k \;\le\; 4(4k)^k
+    \qquad \Bigl(\text{equivalently } \rho_{\mathrm{Beckner}}(k) \ge \frac{\sqrt{3}}{2}\Bigr),
+  \end{equation}
+  with \emph{equality if and only if $k = 3$} ($4 \cdot 12^3 = 6912 = 4 \cdot 12^3$, $b_3^{\mathrm{Gauss}} = 6\sqrt{3} = \sqrt{108}$).
+  \item \emph{Gaussian-to-cube phase transition between $k = 4$ and $k = 5$.} Comparing $(b_k^{\mathrm{Gauss}})^2 = \frac{2^{2k + 4} k^k}{(k + 1)^{k + 1}}$ against $(2^k + 2)^2$:
+  \begin{itemize}[leftmargin=*]
+    \item For $k \in \{2, 3, 4\}$, $(2^k + 2)^2 (k + 1)^{k + 1} < 2^{2k + 4} k^k$, i.e., $b_k^{\mathrm{Gauss}} > 2^k + 2$.
+    \item For \emph{every} integer $k \ge 5$, $2^{2k + 4} k^k < (2^k + 2)^2 (k + 1)^{k + 1}$, i.e., $2^k + 2 > b_k^{\mathrm{Gauss}}$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Both parts are formalized unconditionally in Lean~4 (\texttt{beckner\_\allowbreak ghz\_\allowbreak holder\_\allowbreak unique\_\allowbreak k3} and \texttt{beckner\_\allowbreak gaussian\_\allowbreak vs\_\allowbreak cube\_\allowbreak phase\_\allowbreak transition} in \nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean}).
+
+For~(i), $\rho_{\mathrm{Beckner}}(k) \ge \sqrt{3}/2$ raises to the $2k$-th power as $\frac{4 k^k}{(k+1)^{k+1}} \ge \frac{3^k}{4^k}$, which clears positive denominators to~\eqref{eq:unique-k3}. Equivalently, apply the AM--GM inequality to the $k + 1$ positive rational numbers consisting of one copy of $u_0 := \frac{k + 1}{4}$ and $k$ copies of $u_1 := \frac{3(k + 1)}{4k}$: their sum is $\frac{k + 1}{4} + k \cdot \frac{3(k + 1)}{4k} = k + 1$, so their arithmetic mean is identically~$1$ for every $k \ge 1$. By AM--GM,
+\[
+  \frac{k + 1}{4}\left(\frac{3(k + 1)}{4k}\right)^k \;=\; u_0 u_1^k \;\le\; \left(\frac{u_0 + k u_1}{k + 1}\right)^{k + 1} \;=\; 1,
+\]
+with equality iff $u_0 = u_1$, i.e., $\frac{k + 1}{4} = \frac{3(k + 1)}{4k}$, which holds iff $k = 3$. (In Lean~4, we avoid real roots entirely by checking $k \in \{1,\dots,5\}$ directly---at $k = 2$, $3 \cdot 9^2 = 243 < 256 = 4 \cdot 8^2$; at $k = 3$, $6912 = 6912$; at $k = 4$, $5 \cdot 15^4 = 253{,}125 < 262{,}144 = 4 \cdot 16^4$---and inducting for $k \ge 6$ via $3 k^k (k + 2)^{k + 2} \le 4(k + 1)^{2k + 2}$, obtained by multiplying $(k(k + 2))^k \le (k + 1)^{2k}$ by $3(k + 2)^2 \le 4(k + 1)^2$, since $4(k + 1)^2 - 3(k + 2)^2 = (k - 2)^2 - 12 > 0$ for all $k \ge 6$.)
+
+For~(ii), finite integer evaluation settles $k = 2$ ($36 \cdot 27 = 972 < 1{,}024$), $k = 3$ ($100 \cdot 256 = 25{,}600 < 27{,}648$), $k = 4$ ($324 \cdot 3{,}125 = 1{,}012{,}500 < 1{,}048{,}576$), and $k \in \{5, \dots, 14\}$ ($k = 5$: $2^{14} \cdot 5^5 = 51{,}200{,}000 < 53{,}916{,}672 = 34^2 \cdot 6^6$). For every $k \ge 15$, $k^k < (k + 1)^k$ and $16 \le k + 1$, while $2^{2k} < (2^k + 2)^2$, so $2^{2k + 4} k^k = 16 \cdot 2^{2k} k^k < (k + 1)(2^k + 2)^2 (k + 1)^k = (2^k + 2)^2 (k + 1)^{k + 1}$.
+\end{proof}
+
+Table~\ref{tab:all-k} displays the exact progression across $k = 2, \dots, 6$. Theorem~\ref{thm:phase-transitions}(i) reveals why Grenfell's cubic energy ($k = 3$) is the \emph{unique} lossless $L^k$ difference-energy exponent for GHZ parallel repetition: at $k = 2$, even if $b_2^* = b_2^{\mathrm{Gauss}} = 32/(3\sqrt{3})$ holds sharply, Cauchy--Schwarz cannot push $\rho_{\mathrm{GHZ}}$ below $(16/27)^{1/4} \approx 0.87738268$ (though any upper bound $b_2^* < 2^{2\theta_{\mathrm{Pan}} - 1} \approx 6.24099434$ would still improve Pantano's current benchmark $\rho_{\mathrm{GHZ}} \le 0.88324637$~\cite{Pantano2026}), while for $k \ge 5$ the Boolean cube lower bound overtakes the discrete Gaussian and pushes the best possible Hölder bound strictly further above $\sqrt{3}/2$ (whether $\max(b_k^{\mathrm{Gauss}}, 2^k + 2)$ equals $b_k^*$ globally remains open for every $k \ge 2$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact comparison of cube floors, Gaussian floors, unconditional \texttt{Q7} bounds, and GHZ Hölder limits across $k = 2,\dots,6$.}\label{tab:all-k}
+\footnotesize
+\begin{tabular}{@{}rrllll@{}}
+\toprule
+$k$ & $E_k(\{0,1\})$ & Gaussian Floor $b_k^{\mathrm{Gauss}}$ & \texttt{Q7} $2^{\frac{3k+2}{3}}$ & $\rho_{\mathrm{Beckner}}(k)$ & Gap vs.\ $\sqrt{3}/2$ \\
+\midrule
+$2$ & $6$ & $\frac{32}{3\sqrt{3}} \approx 6.15840287$ & $6.34960421$ & $(\frac{16}{27})^{1/4} \approx 0.87738268$ & $+0.01135727$ (Gauss) \\\addlinespace[2pt]
+$3$ & $10$ & $6\sqrt{3} \approx 10.39230485$ & $12.69920842$ & $\frac{\sqrt{3}}{2} \approx 0.86602540$ & $0$ (exact tangency) \\\addlinespace[2pt]
+$4$ & $18$ & $\frac{1024}{25\sqrt{5}} \approx 18.31786887$ & $25.39841683$ & $(\frac{1024}{3125})^{1/8} \approx 0.86982371$ & $+0.00379831$ (Gauss) \\\addlinespace[2pt]
+$5$ & $34$ & $\frac{400\sqrt{5}}{27} \approx 33.12693300$ & $50.79683366$ & $0.87659755$ & $+0.01514477$ (cube $0.88117017$) \\\addlinespace[2pt]
+$6$ & $66$ & $\frac{55296}{343\sqrt{7}} \approx 60.93272157$ & $101.59366733$ & $0.88363607$ & $+0.02945412$ (cube $0.89547953$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Finite-$n$ crossover resolution for $E_2(S_f) > 6^n$ and $E_3(S_f) > 10^n$]\label{rem:finite-n-crossover}
+Why do exhaustive and heuristic searches up to $n = 11$ (and direct GPU $G_n$-FFT probes up to $n = 14$, $4^{14} = 268{,}435{,}456$ entries) never exceed $E_2(S_f) = 6^n$? On the $4$-point half-shifted Euclidean sphere $B_{n,w} = \{z \in \{-1,0,1,2\}^n : |\{j : z_j \in \{-1,2\}\}| = w\}$ (which has uniform parity-fiber size $\binom{n}{w}$ and zero in-line same-parity collisions over $\Fp$ for $p \ge 149$), exact $4\mathrm{D}$ dynamic programming shows that $E_2(S_f)^{1/n}$ rises monotonically from $5.2728$ ($n = 40$) to $5.9771$ ($n = 240$), crossing $6$ near $n \approx 280$. Incorporating the Laplace microcanonical surface factor $(2\pi n V)^{-(k+1)/2}$ on optimal multi-shell discrete Gaussians ($\sigma \approx 1.1$--$1.2$) places the finite-$n$ crossover above the Boolean cube at $n_\times^{(2)} \approx 160$ for $k = 2$ (where $b_2^{\mathrm{Gauss}}/6 \approx 1.02640$) and earlier at $n_\times^{(3)} \approx 110$ for $k = 3$ (due to the wider $3.92\%$ asymptotic margin $6\sqrt{3}/10 \approx 1.03923$).
+\end{remark}
+
+\section{Structural Obstructions Across Delsarte, SDP, Mixed-Norm, and Non-Shannon Relaxations}
+\label{sec:obstructions}
+
+\subsection{Delsarte/Bochner supermultiplicativity, Fano-line parity obstruction, and subspace projection}
+\label{subsec:delsarte}
+
+Every full parity section $S_f \subset G_n$ defines a normalized autocorrelation $\gamma_{S_f}(z) := 2^{-n} r_{S_f}(z)$ satisfying $\widehat{\gamma_{S_f}}(\xi) = 2^{-n}|\widehat{1_{S_f}}(\xi)|^2 \ge 0$. Relaxing integrality yields the \emph{Delsarte/Bochner polytope}
+\begin{equation}\label{eq:dn-polytope}
+\begin{aligned}
+  \mathcal{D}_n \;:=\; \Bigl\{\gamma : G_n \to \R_{\ge 0} \;\Big|\;
+  &\gamma(0) = 1,\ \gamma(-z) = \gamma(z),\ \gamma(2u) = 0 \ \forall\, u \in \{0,1\}^n \setminus \{0\}, \\
+  &\sum_{u \in \{0,2\}^n} \gamma(x + u) = 1 \ \forall\, x \in \{0,1\}^n \setminus \{0\},\ \widehat{\gamma}(\xi) \ge 0 \ \forall\, \xi \in G_n\Bigr\},
+\end{aligned}
+\end{equation}
+and the Delsarte upper bound $D_n := \max_{\gamma \in \mathcal{D}_n} 4^n \sum_{z \in G_n} \gamma(z)^2 \ge \max_{f : \Ftwo^n \to \Ftwo^n} E_2(S_f)$ (note that $\widehat{\gamma}(\xi) = \sum_{z \in G_n} \gamma(z) \cos(\frac{\pi}{2}\langle \xi, z \rangle)$ is real because $\gamma(-z) = \gamma(z)$).
+
+\begin{theorem}[Delsarte $\sqrt{40}$ floor, $n = 3$ Fano-line parity obstruction, and subspace projection]\label{thm:delsarte-fano}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item \emph{Supermultiplicativity and $\sqrt{40}$ asymptotic floor.} For all $n_1, n_2 \ge 1$, $\gamma_1 \in \mathcal{D}_{n_1}$ and $\gamma_2 \in \mathcal{D}_{n_2}$ imply $\gamma_1 \otimes \gamma_2 \in \mathcal{D}_{n_1 + n_2}$, so $D_{n_1 + n_2} \ge D_{n_1} D_{n_2}$. On $G_2$, setting $\gamma_2(0,0) = 1$, $\gamma_2(z) = \frac12$ for $z \in \{(0,1),(0,3),(1,0),(3,0),(1,1),(3,3)\}$, and $\gamma_2(z) = 0$ otherwise defines $\gamma_2 \in \mathcal{D}_2$ achieving $D_2 = 40 = \frac12(8^2 + 4^2)$. Consequently, $\gamma_1 \otimes \gamma_2 \in \mathcal{D}_3$ achieves $D_3 \ge 6 \cdot 40 = 240$, and
+  \begin{equation}\label{eq:delsarte-floor}
+    \lim_{n \to \infty} D_n^{1/n} \;\ge\; \sqrt{40} \;\approx\; 6.32455532 \;>\; 6.24099434 \;\approx\; 2^{2\theta_{\mathrm{Pan}} - 1}.
+  \end{equation}
+  \item \emph{$n = 3$ Fano-line parity obstruction.} On $G_3$, $D_3 < 288 = \frac12(8^3 + 4^3)$: none of the $4^7 = 16{,}384$ self-dual $\{0, \frac12\}$-pair assignments across the seven non-zero parity cosets of $G_3$ satisfies $\widehat{\gamma}(\xi) \ge 0$ for all $\xi \in G_3$.
+  \item \emph{All-$n$ subspace-projection bound.} For any integers $n \ge d_0 \ge 1$ and any $\gamma \in \mathcal{D}_n$, defining $\widetilde{\gamma}(z_A) := \sum_{u_B \in \{0,2\}^{n-d_0}} \gamma(z_A, u_B)$ for $z_A \in G_{d_0}$ satisfies $\widetilde{\gamma} \in \mathcal{D}_{d_0}$. Averaging over $\mathrm{GL}_n(\Z/4\Z)$ yields for all $n \ge d_0 \ge 1$:
+  \begin{equation}\label{eq:subspace-proj}
+    D_n \;\le\; 4^n \left(1 + \frac{2^n - 1}{2^{d_0} - 1}\bigl(4^{-d_0} D_{d_0} - 1\bigr)\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), if $\gamma_1 \in \mathcal{D}_{n_1}$ and $\gamma_2 \in \mathcal{D}_{n_2}$, then $(\gamma_1 \otimes \gamma_2)(0,0) = 1$, symmetry and non-negativity are immediate, $(\gamma_1 \otimes \gamma_2)(2 u_1, 2 u_2) = \gamma_1(2 u_1)\gamma_2(2 u_2) = 0$ whenever $(u_1, u_2) \ne (0,0)$, each non-zero parity $(x_1, x_2)$ sums to $(\sum_{u_1} \gamma_1(x_1 + u_1))(\sum_{u_2} \gamma_2(x_2 + u_2)) = 1 \cdot 1 = 1$, and $\widehat{\gamma_1 \otimes \gamma_2}(\xi_1, \xi_2) = \widehat{\gamma_1}(\xi_1)\widehat{\gamma_2}(\xi_2) \ge 0$. Membership $\gamma_2 \in \mathcal{D}_2$ ($D_2 = 16(1 + 6 \cdot \frac14) = 40$), $\gamma_1 \otimes \gamma_2 \in \mathcal{D}_3$, and the exact integer inequality $40^{125} > 2^{661} > 2^{250(2\theta_{\mathrm{Pan}} - 1)}$ are verified in \nolinkurl{verifiers/verify_parity_section_energies.py}.
+
+For~(ii), equality $4^3 \sum_{z \in G_3} \gamma(z)^2 = 288$ in Theorem~\ref{thm:coset-simplex-jump}(ii) holds iff for each of the seven non-zero parities $x \in \Ftwo^3 \setminus \{0\}$, $\gamma$ assigns weight $\frac12$ to both elements of one chosen inverse pair $\{z_x, -z_x\} \subset x + 2 G_3$ and $0$ to the other three pairs ($4^7 = 16{,}384$ configurations). Write $z_x = \iota(x) + 2 c(x) \in G_3$, where $\iota : \{0,1\}^3 \hookrightarrow \{0,1,2,3\}^3$ is the integer lift and $c(x) \in \Ftwo^3$. Fix any character $\xi = \iota(\alpha) + 2\beta \in G_3 \setminus 2 G_3$ ($\alpha \in \Ftwo^3 \setminus \{0\}$, $\beta \in \Ftwo^3$). For each $x \in \Ftwo^3 \setminus \{0\}$, let $q(\alpha, x) := \sum_{j=1}^3 \alpha_j x_j \in \{0, 1, 2, 3\}$ be the integer inner product. If $q(\alpha, x)$ is odd ($\alpha \cdot x = 1$ in $\Ftwo$), then $\langle \xi, z_x \rangle$ is odd and $\cos(\frac{\pi}{2}\langle \xi, z_x \rangle) = 0$. If $q(\alpha, x)$ is even---meaning $x$ lies on the $3$-point Fano line $L_\alpha := \alpha^\perp \setminus \{0\} \subset \Ftwo^3 \setminus \{0\}$---then $q(\alpha, x) \in \{0, 2\}$, say $q(\alpha, x) = 2 \kappa(\alpha, x)$ with $\kappa(\alpha, x) := 1_{q(\alpha, x) = 2} \in \Ftwo$, and
+\[
+  \langle \xi, z_x \rangle \;\equiv\; 2\bigl(\kappa(\alpha, x) \oplus \langle \alpha, c(x) \rangle_{\Ftwo} \oplus \langle \beta, x \rangle_{\Ftwo}\bigr) \pmod 4.
+\]
+Hence $\widehat{\gamma}(\xi) = 1 + \sum_{x \in L_\alpha} (-1)^{s_\alpha(x) \oplus \langle \beta, x \rangle_{\Ftwo}}$, where $s_\alpha(x) := \kappa(\alpha, x) \oplus \langle \alpha, c(x) \rangle_{\Ftwo} \in \Ftwo$. Because $L_\alpha = \{x_1, x_2, x_1 \oplus x_2\}$ is a $2$-dimensional $\Ftwo$-subspace minus~$0$, as $\beta$ ranges over $\Ftwo^3$ the linear functional $x \mapsto \langle \beta, x \rangle_{\Ftwo}$ realizes all four characters of $L_\alpha$: if $s_\alpha$ is \emph{not} a linear functional on $L_\alpha$ (i.e., $s_\alpha(x_1) \oplus s_\alpha(x_2) \oplus s_\alpha(x_1 \oplus x_2) = 1$), then for the unique character matching $s_\alpha \oplus 1$ on all three points of $L_\alpha$, all three signs equal $-1$, giving $\widehat{\gamma}(\xi) = 1 - 3 = -2 < 0$. Thus $\widehat{\gamma} \ge 0$ requires $\sigma(\alpha) := \sum_{x \in L_\alpha} s_\alpha(x) \equiv 0 \pmod 2$ for every $\alpha \in \Ftwo^3 \setminus \{0\}$. Summing $\sigma(\alpha)$ over all seven $\alpha \in \Ftwo^3 \setminus \{0\}$ (the $21$ incident point--line pairs $(\alpha, x)$ with $\alpha \in x^\perp \setminus \{0\}$): for each fixed $x \in \Ftwo^3 \setminus \{0\}$, $\sum_{\alpha \in L_x} \alpha = 0$ in $\Ftwo^3$ (any $3$ non-zero vectors of $\Ftwo^2$ sum to~$0$), so $\sum_{\alpha \in L_x} \langle \alpha, c(x) \rangle_{\Ftwo} = \langle 0, c(x) \rangle_{\Ftwo} = 0$ \emph{identically for every carry choice $c(x)$}. Meanwhile, $q(\alpha, x) = 2$ occurs on exactly $9$ of the $21$ incident pairs: the $3$ pairs with $\alpha = x$ of Hamming weight~$2$, the $3$ pairs with $x = (1,1,1)$ and $\alpha$ of weight~$2$, and the $3$ pairs with $\alpha = (1,1,1)$ and $x$ of weight~$2$. Therefore
+\[
+  \sum_{\alpha \in \Ftwo^3 \setminus \{0\}} \sigma(\alpha) \;\equiv\; 9 + 0 \;\equiv\; 1 \pmod 2,
+\]
+so at least one $\alpha$ has $\sigma(\alpha) = 1$ and $\min_\beta \widehat{\gamma}(\iota(\alpha) + 2\beta) = -2 < 0$. This parity contradiction is independently confirmed across all $16{,}384$ configurations in \nolinkurl{verifiers/verify_parity_section_energies.py}.
+
+For~(iii), let $\gamma \in \mathcal{D}_n$ and $\widetilde{\gamma}(z_A) := \sum_{u_B \in \{0,2\}^{n-d_0}} \gamma(z_A, u_B)$ on $G_{d_0}$. Then $\widetilde{\gamma} \ge 0$, $\widetilde{\gamma}(0) = \gamma(0,0) + \sum_{u_B \ne 0} \gamma(0, u_B) = 1$, $\widetilde{\gamma}(-z_A) = \widetilde{\gamma}(z_A)$, $\widetilde{\gamma}(2 u_A) = \sum_{u_B} \gamma(2 u_A, u_B) = 0$ for $u_A \ne 0$, $\sum_{u_A \in \{0,2\}^{d_0}} \widetilde{\gamma}(x_A + u_A) = \sum_{(u_A, u_B) \in \{0,2\}^n} \gamma(x_A + u_A, u_B) = 1$ for $x_A \in \{0,1\}^{d_0} \setminus \{0\}$, and for every $\xi_A \in G_{d_0}$,
+\[
+  \widehat{\widetilde{\gamma}}(\xi_A)
+  \;=\; \sum_{z_A \in G_{d_0}} \sum_{u_B \in \{0,2\}^{n-d_0}} \gamma(z_A, u_B) i^{-\langle \xi_A, z_A \rangle}
+  \;=\; 2^{-(n - d_0)} \sum_{\beta_B \in \{0,1\}^{n-d_0}} \widehat{\gamma}(\xi_A, 2\beta_B) \;\ge\; 0,
+\]
+since $\sum_{\beta_B \in \{0,1\}^{n-d_0}} (-1)^{\langle \beta_B, z_B \rangle}$ equals $2^{n-d_0}$ if $z_B \in \{0,2\}^{n-d_0}$ and $0$ otherwise. Thus $\widetilde{\gamma} \in \mathcal{D}_{d_0}$, and non-negativity of $\gamma$ implies $\sum_{x_A \in \Ftwo^{d_0} \setminus \{0\}} \sum_{u \in \{0,2\}^n} \gamma((x_A, 0) + u)^2 \le \sum_{z_A \in G_{d_0} \setminus 2 G_{d_0}} \widetilde{\gamma}(z_A)^2 \le 4^{-d_0} D_{d_0} - 1$. Applying $\phi \in \mathrm{GL}_n(\Z/4\Z)$ (which preserves $\mathcal{D}_n$ and acts transitively on $d_0$-dimensional subspaces $W \subset \Ftwo^n$) bounds $\sum_{x \in W \setminus \{0\}} \sum_{u \in \{0,2\}^n} \gamma(x + u)^2 \le 4^{-d_0} D_{d_0} - 1$ for every $d_0$-subspace $W \subset \Ftwo^n$; averaging over all $W$ (each $x \in \Ftwo^n \setminus \{0\}$ lies in the same fraction $(2^{d_0} - 1)/(2^n - 1)$ of $d_0$-subspaces) and multiplying by $4^n$ yields~\eqref{eq:subspace-proj}.
+\end{proof}
+
+\begin{remark}[Zero-gap MILP value $D_3 = 240$]\label{rem:delsarte-milp}
+Using $\mathrm{GL}_3(\Z/4\Z)$ flag symmetry breaking and a locally ideal incremental secant MILP outer envelope (with $64$ subintervals per variable on $[0, \frac12]$), floating-point branch-and-bound closes to $240 \le D_3 \le 240 + 10^{-9}$, indicating $D_3 = 240$ (which via~\eqref{eq:subspace-proj} at $d_0 = 3$ corresponds to $D_n \le \frac{11}{28}\cdot 8^n + \frac{17}{28}\cdot 4^n$ for all $n \ge 3$). We keep $D_3 = 240$ as a computational remark because the MILP solver uses IEEE-754 arithmetic, whereas $D_2 = 40$, $D_3 \ge 240$, $D_3 < 288$, and~\eqref{eq:subspace-proj} in Theorem~\ref{thm:delsarte-fano} are proved unconditionally.
+\end{remark}
+
+\subsection{Closed-form collapse of the Level-\texorpdfstring{$2$}{2} Shor+RLT semidefinite relaxation}
+\label{subsec:shor-rlt}
+
+Because maximizing the convex quadratic $4^n \sum_z \gamma(z)^2$ over $\mathcal{D}_n$ is NP-hard in general, a standard polynomial-time relaxation lifts the $M_n := (2^n - 1) 2^{n-1}$ inverse-pair weights $y_v = \gamma(z_v) \in [0, \frac12]$ ($1 \le v \le M_n$, partitioned into $2^n - 1$ coset blocks $C_x$ of size $B_n := 2^{n-1}$) to a moment matrix $\bigl(\begin{smallmatrix} 1 & y^T \\ y & Y \end{smallmatrix}\bigr) \succeq 0$ subject to all Level-$2$ Reformulation--Linearization Technique (RLT) products of $0 \le y_v \le \frac12$, $\sum_{v \in C_x} y_v = \frac12$, and the Bochner inequalities $1 + (W y)_\mu \ge 0$ ($W_{\mu,v} := 2\cos(\frac{\pi}{2}\langle \xi_\mu, z_v \rangle) \in \{-2, 0, 2\}$ for $1 \le \mu \le M_n$). Unlike $\mathcal{D}_3$ (where $D_3 < 288$), Level-$2$ Shor+RLT sees \emph{no} Fano obstruction in any dimension:
+
+\begin{theorem}[All-$n$ collapse of Level-$2$ Shor+RLT to $\frac12(8^n + 4^n)$]\label{thm:shor-rlt}
+For every integer $n \ge 2$, define $y := 2^{-n} \mathbf{1}_{M_n}$ and the $M_n \times M_n$ symmetric matrix
+\begin{equation}\label{eq:shor-rlt-witness}
+  Y \;:=\; 4^{-n} \mathbf{1}_{M_n}\mathbf{1}_{M_n}^T + 2^{-(n + 1)} \bigoplus_{x \in \Ftwo^n \setminus \{0\}} \Bigl(I_{B_n} - B_n^{-1} J_{B_n}\Bigr),
+\end{equation}
+where $B_n := 2^{n-1}$ and $J_{B_n} := \mathbf{1}_{B_n} \mathbf{1}_{B_n}^T$. Then $(y, Y)$ satisfies $\bigl(\begin{smallmatrix} 1 & y^T \\ y & Y \end{smallmatrix}\bigr) \succeq 0$, all four McCormick Box RLT inequalities and all Coset RLT constraints ($0 \le Y_{u,v} \le \min\{\frac12 y_u, \frac12 y_v\}$, $\frac14 - \frac12 y_u - \frac12 y_v + Y_{u,v} \ge 0$, $\sum_{v \in C_x} Y_{u,v} = \frac12 y_u$), all Variable$\times$Bochner and Coset$\times$Bochner RLT constraints, and all $M_n^2$ Bochner$\times$Bochner RLT constraints $1 + (Wy)_\mu + (Wy)_\nu + (W Y W^T)_{\mu,\nu} \ge 0$, while achieving objective $4^n(1 + 2\Tr(Y)) = \frac12(8^n + 4^n)$.
+\end{theorem}
+
+\begin{proof}
+First, the Schur complement $Y - y y^T = 2^{-(n+1)} \bigoplus_x (I_{B_n} - B_n^{-1} J_{B_n})$ ($B_n = 2^{n-1} \ge 2$) is a direct sum of scaled orthogonal projectors onto $\mathbf{1}_{B_n}^\perp$, hence $Y - y y^T \succeq 0$. Entrywise, $Y_{u,u} = 2^{-(n+1)} = \frac12 y_u$, $Y_{u,v} = 0$ for $u \ne v$ in the same coset $C_x$, and $Y_{u,v} = 4^{-n} = y_u y_v$ across distinct cosets; thus $0 \le Y_{u,v} \le \frac12 y_u$ and $\frac14 - \frac12 y_u - \frac12 y_v + Y_{u,v} = \frac14 - 2^{-n} + Y_{u,v} \ge 0$ (since $n \ge 2 \implies 2^{-n} \le \frac14$), while $(I_{B_n} - B_n^{-1} J_{B_n})\mathbf{1}_{B_n} = 0$ gives $\sum_{v \in C_x} Y_{u,v} = \frac12 y_u$ for every $u$ and $x$, and $\Tr(Y) = M_n \cdot 2^{-(n+1)} = \frac14(2^n - 1)$, giving $4^n(1 + 2\Tr(Y)) = \frac12(8^n + 4^n)$.
+
+Next, fix any character representative $\xi_\mu = \alpha_\mu + 2\beta_\mu \in G_n \setminus 2 G_n$ ($\alpha_\mu \in \Ftwo^n \setminus \{0\}$) and any coset $C_x$ ($x \in \Ftwo^n \setminus \{0\}$). Summing $W_{\mu, v} = 2\cos(\frac{\pi}{2}\langle \xi_\mu, z_v \rangle)$ over the $2^{n-1}$ pairs $\{z_v, -z_v\} \subset x + 2 G_n$ equals $\sum_{z \in x + 2 G_n} \cos(\frac{\pi}{2}\langle \xi_\mu, z \rangle) = \operatorname{Re}\bigl(i^{-\langle \xi_\mu, x \rangle} \sum_{u \in \Ftwo^n} (-1)^{\langle \alpha_\mu, u \rangle}\bigr) = 0$ because $\alpha_\mu \ne 0$. Hence $W \mathbf{1}_{C_x} = 0$ for every coset $C_x$, which implies $W y = 0$ and $W J_{B_n} = 0$ on every coset block. Therefore $(Y W^T)_{u, \nu} = 2^{-(n+1)} W_{\nu, u}$, so $\sum_{u \in C_x} (Y W^T)_{u, \nu} = 0 = \frac12(Wy)_\nu$ (Coset$\times$Bochner RLT), $y_u + (Y W^T)_{u,\nu} = 2^{-n}(1 + \frac12 W_{\nu,u}) \ge 0$, and $(\frac12 - y_u) + (0 - (Y W^T)_{u,\nu}) \ge 0$ (since $W_{\nu,u} \in \{-2, 0, 2\}$ and $n \ge 2 \implies \frac12 - 2^{-n} \ge 2^{-n}$). Finally, for any $1 \le \mu, \nu \le M_n$, $(W Y W^T)_{\mu, \nu} = 2^{-(n+1)} \sum_{v=1}^{M_n} W_{\mu,v} W_{\nu,v} = 2^{-n} \sum_{z \in G_n \setminus 2 G_n} \cos(\frac{\pi}{2}\langle \xi_\mu, z \rangle)\cos(\frac{\pi}{2}\langle \xi_\nu, z \rangle)$. By character orthogonality on $G_n$, for $\mu \ne \nu$ ($\xi_\mu \ne \pm \xi_\nu$), $\sum_{z \in G_n} \cos(\frac{\pi}{2}\langle \xi_\mu, z \rangle)\cos(\frac{\pi}{2}\langle \xi_\nu, z \rangle) = 0$, while on $2 G_n$, $\sum_{u \in \Ftwo^n} (-1)^{\langle \alpha_\mu \oplus \alpha_\nu, u \rangle}$ equals $2^n$ if $\alpha_\mu = \alpha_\nu$ and $0$ if $\alpha_\mu \ne \alpha_\nu$. Thus $1 + (W Y W^T)_{\mu, \nu}$ equals $1 + 2^{-n}(\frac12 \cdot 4^n - 2^n) = 2^{n-1} > 0$ if $\mu = \nu$, $1 + 0 = 1 > 0$ if $\alpha_\mu \ne \alpha_\nu$, and $1 - 2^{-n} \cdot 2^n = 0 \ge 0$ if $\mu \ne \nu$ with $\alpha_\mu = \alpha_\nu$. Exact \texttt{Fraction} verification at $n = 2, 3$ is included in \nolinkurl{verifiers/verify_parity_section_energies.py}.
+\end{proof}
+
+\subsection{Coordinate-iterated mixed-norm collapse and infinite Mat\'u\v{s} invariance on \texorpdfstring{\texttt{Q7}}{Q7}}
+\label{subsec:mixed-matus}
+
+A natural analytic route toward closing the remaining $3.10\%$ gap between $b_2^{\mathrm{Gauss}} = 32/(3\sqrt{3})$ and $4\sqrt[3]{4}$ is a Babenko--Beckner mixed-norm convolution inequality separating mod-$2$ parities $x \in \{0,1\}^n$ from carries $u \in \{0,1\}^n$. Proposition~\ref{prop:mixed-norm} shows that any $1\mathrm{D}$ coordinate-iterated mixed norm collapses completely to base~$\ge 8$:
+
+\begin{proposition}[Coordinate-iterated vs.\ global coset-grouped mixed norms]\label{prop:mixed-norm}
+For $(p, q) \in [1, \infty)^2$ and $\psi : G_n \to \R_{\ge 0}$ written in $2$-adic coordinates $\psi(x_1 + 2 u_1, \dots, x_n + 2 u_n)$, compare the global coset-grouped norm $\|\psi\|_{\ell^p_x(\ell^q_u)} := \bigl(\sum_{x \in \Ftwo^n} (\sum_{u \in \Ftwo^n} \psi(x + 2u)^q)^{p/q}\bigr)^{1/p}$ against the $1\mathrm{D}$-tensorizing coordinate-iterated norm $\|\psi\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}$ (applying $\ell^q_{u_j}$ then $\ell^p_{x_j}$ sequentially for $j = n, \dots, 1$).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+  \item Every $1\mathrm{D}$-tensorized bound $E_2(\psi) \le C_{p,q}^n \|\psi\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}^4$ valid for all $\psi \ge 0$ on $G_n$ and all $n \ge 1$ yields an exponential upper bound on $\max_{f : \Ftwo^n \to \Ftwo^n} E_2(S_f)$ of base \emph{at least~$8$}.
+  \item Conversely, on coset-balanced densities $\psi \in \mathcal{P}_n$ (where $\|\psi\|_{\ell^p_x(\ell^1_u)}^4 = 2^{(4/p)n}$), Theorem~\ref{thm:coset-simplex-jump}(i) gives $\sup_{n \ge 1} \max_{\psi \in \mathcal{P}_n} \bigl(E_2(\psi) / \|\psi\|_{\ell^p_x(\ell^1_u)}^4\bigr)^{1/n} = b_2^* 2^{-4/p}$ (equal to~$1$ at $p_* := 4 / \log_2 b_2^*$), whereas $\|\psi\|_{\ell^p_x(\ell^1_u)}$ does not tensorize coordinatewise when $p > 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), evaluating the $1\mathrm{D}$ constant $C_{p,q} \ge E_2(\psi_1) / \|\psi_1\|_{\ell^p_{x_1}(\ell^q_{u_1})}^4$ on the subgroup indicator $\psi_1 = 1_{\{0, 2\}}$ on $\Z/4\Z$ (where $r_{\{0,2\}} = (2,0,2,0)$ gives $E_2(\psi_1) = 8$, while $\psi_1$ is supported on $x_1 = 0$ with $u_1 \in \{0,1\}$ so $\|\psi_1\|_{\ell^p_{x_1}(\ell^q_{u_1})}^4 = 2^{4/q}$) forces $C_{p,q} \ge 8 \cdot 2^{-4/q}$. Now test $\|\psi\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}^4$ on full parity sections $1_{S_f}$:
+\begin{itemize}[leftmargin=*]
+  \item If $q \ge p$, take the cube section $S_0 = \{0, 1\}^n$, where $\|1_{S_0}\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}^4 = 2^{(4/p)n}$. The resulting upper bound base is $C_{p,q} 2^{4/p} \ge 8 \cdot 2^{4(1/p - 1/q)} \ge 8$.
+  \item If $q < p$, take the shift carry map $f_{\mathrm{cyc}}(x_1, \dots, x_n) := (x_2, x_3, \dots, x_n, 0)$ on $\Ftwo^n$, so $1_{S_{f_{\mathrm{cyc}}}}(x + 2u)$ equals $1$ iff $u_1 = x_2, \dots, u_{n-1} = x_n$, and $u_n = 0$. Peeling $j = n$ first: summing over $u_n \in \{0,1\}$ in $\ell^q$ leaves $1_{u_{n-1} = x_n}$ (when the earlier constraints hold), and summing over $x_n \in \{0,1\}$ in $\ell^p$ sees only the single term $x_n = u_{n-1}$, yielding~$1$ for \emph{both} $u_{n-1} \in \{0,1\}$ independently of $x_{n-1}$. Peeling $j = n - 1$ next sums over $u_{n-1} \in \{0,1\}$ in $\ell^q$ to produce $2^{1/q}$, and then sums over $x_{n-1} \in \{0,1\}$ in $\ell^p$ (restricted to $x_{n-1} = u_{n-2}$) to produce $2^{1/q} \cdot 1 = 2^{1/q}$. By downward induction across $j = n - 1, \dots, 2$, each step multiplies by $2^{1/q}$, and finally at $j = 1$ ($u_1 \in \{0,1\}$ both weighted by $2^{(n-2)/q}$ and $x_1 \in \{0,1\}$ unconstrained) we obtain $2^{1/p} \cdot 2^{(n-1)/q}$. Raising to the $4$-th power gives $\|1_{S_{f_{\mathrm{cyc}}}}\|_{[\ell^p_{x_1}(\ell^q_{u_1})]^{\otimes n}}^4 = 2^{4/p} \cdot 2^{4(n-1)/q}$, whose $n$-th root converges to $2^{4/q}$ as $n \to \infty$; multiplying by $C_{p,q} \ge 8 \cdot 2^{-4/q}$ yields an asymptotic base at least $(8 \cdot 2^{-4/q}) \cdot 2^{4/q} = 8$.
+\end{itemize}
+Part~(ii) follows immediately from $\sum_{u \in \Ftwo^n} \psi(x + 2u) = 1$ on $\mathcal{P}_n$ and Theorem~\ref{thm:coset-simplex-jump}(i).
+\end{proof}
+
+Finally, because non-Shannon inequalities (specifically Mat\'u\v{s}'s infinite family and sharpened Dougherty--Freiling--Zeger cuts) strictly improve pure-Shannon bounds on $C_{3a}$ and $C_{3b}$~\cite{Eriksson2026,Eriksson2026b,Dimitrov2026,Tiruviluamala2026c,Pantano2026}, one might expect adjoining Mat\'u\v{s}'s infinite hierarchy to \texttt{Q7} in Theorem~\ref{thm:q7-8-3} to push $\log_2 b_2^*$ strictly below $8/3$. We prove in exact integer arithmetic that it cannot:
+
+\begin{theorem}[Invariance of the $8/3$ \textup{\texttt{Q7}} bound under the infinite Mat\'u\v{s} and DFZ \#109 hierarchies]\label{thm:matus-invariance}
+For four discrete random variables $(U_1, U_2, U_3, U_4)$, Mat\'u\v{s}'s infinite family~\cite[Theorem~1]{Matus2007} ($s \ge 1$, with $s = 1$ giving Zhang--Yeung~\cite{ZhangYeung1998}) and the sharpened DFZ~VIII~\#109 family~\cite{Dimitrov2026,Pantano2026} ($r \ge 3$) decompose as
+\begin{align}
+  \mathcal{M}_s(U_1, U_2, U_3, U_4) &\;=\; s\,\Ing(U_1, U_2; U_3, U_4) + I(U_2; U_3 \mid U_1) \nonumber\\
+  &\qquad + \frac{s(s + 1)}{2}\bigl[I(U_1; U_2 \mid U_3) + I(U_1; U_3 \mid U_2)\bigr], \label{eq:matus-id}\\
+  \mathcal{E}_r(U_1, U_2, U_3, U_4) &\;=\; r\,\Ing(U_1, U_2; U_3, U_4) + I(U_2; U_3 \mid U_1) \nonumber\\
+  &\qquad + \left(\frac{r(r + 1)}{2} - 1\right)\bigl[I(U_1; U_2 \mid U_3) + I(U_1; U_3 \mid U_2)\bigr]. \label{eq:dfz-id}
+\end{align}
+{\emergencystretch=1.5em
+Let $\mathcal{A}_{27}$ denote the $27$ section-closed surgical atoms generated by the five coordinates $A, B, C, D, T$, their pairwise sums and differences $A \pm B$, $B \pm C$, $C + D$, $A + C$, $B + D$, shifted coordinates $A + T$, $B - T$, $C \pm T$, $D \pm T$, rank-$1$ parities $2A + 2B$, $2T$, $2C + 2T$, $2D + 2T$, and pair flats $\langle A,B\rangle$, $\langle B,C\rangle$, $\langle C,D\rangle$, $\langle A,D\rangle$, $\langle A+T, D\rangle$. Let $\mathcal{A}_{48}$ be the $48$-atom orbit closure of $\mathcal{A}_{27}$ under the \textup{\texttt{Q7}} symmetries, and let $(\mathcal{J}, \vee, \wedge_{\mathcal{J}})$ be the complete $2{,}165$-flat join- and symmetry-closed \textup{\texttt{Q7}} sublattice ($37$ join-irreducibles) generated by $\mathcal{A}_{48}$, all single-pair linear combinations, and every flat of \textup{\texttt{cert\_\allowbreak q7\_\allowbreak k2\_\allowbreak 8\_\allowbreak 3.json}}. There exists an explicit scale-$75$ integer lattice polymatroid $75\,\varrho^* \in \Z_{\ge 0}^{2165}$ (\textup{\texttt{verifiers/\allowbreak witness\_\allowbreak q7\_\allowbreak matus\_\allowbreak closed.json}}) satisfying all capacity bounds, \textup{(CI1)}--\textup{(CI3)}, all \textup{\texttt{Q7}} symmetries, $100\%$ of all $\binom{2165}{2} = 2{,}342{,}530$ pairwise monotonicities and lattice submodularities $\varrho^*(V_1 \vee V_2) + \varrho^*(V_1 \wedge_{\mathcal{J}} V_2) \allowbreak \le \varrho^*(V_1) + \varrho^*(V_2)$ (hence all multi-atom Shannon inequalities of every arity), $(75\,\varrho^*(A,B),\allowbreak 75\,\varrho^*(A+B)) = (130, 60)$ ($2\,\varrho^*(A,B) - \varrho^*(A+B) = 8/3$), and\par}
+\[
+\begin{aligned}
+  &75\,\Ing_{\varrho^*}(U_1, U_2; U_3, U_4) \;\ge\; 0, \\
+  &75\,\mathcal{M}_{s, \varrho^*}(U_1, U_2, U_3, U_4) \;\ge\; 0 \ \ (\forall\, s \ge 1), \qquad
+  75\,\mathcal{E}_{r, \varrho^*}(U_1, U_2, U_3, U_4) \;\ge\; 0 \ \ (\forall\, r \ge 3)
+\end{aligned}
+\]
+simultaneously across all $27 \times 26 \times 25 \times 24 = 421{,}200$ ordered $4$-tuples of $\mathcal{A}_{27}$ and all $48 \times 47 \times 46 \times 45 = 4{,}669{,}920$ ordered $4$-tuples of $\mathcal{A}_{48}$.
+\end{theorem}
+
+\begin{proof}
+Expanding~\eqref{eq:ingleton} yields the Zhang--Yeung identity
+\[
+\begin{aligned}
+  \mathcal{M}_1(U_1, U_2, U_3, U_4)
+  &\;=\; \Ing(U_1, U_2; U_3, U_4) + I(U_1; U_2 \mid U_3) + I(U_1; U_3 \mid U_2) + I(U_2; U_3 \mid U_1) \\
+  &\;=\; -2 I(U_1; U_2) + I(U_3; U_4) + I(U_3; U_1, U_2) + 3 I(U_1; U_2 \mid U_3) + I(U_1; U_2 \mid U_4),
+\end{aligned}
+\]
+and adding $(s - 1)\,\Ing(U_1, U_2; U_3, U_4) + \sum_{j=2}^s j\bigl(I(U_1;U_2\mid U_3) + I(U_1;U_3\mid U_2)\bigr)$ gives~\eqref{eq:matus-id}~\cite[Theorem~1]{Matus2007}; subtracting $I(U_1;U_2\mid U_3) + I(U_1;U_3\mid U_2)$ for $r \ge 3$ gives~\eqref{eq:dfz-id}~\cite{Dimitrov2026,Pantano2026}. In both~\eqref{eq:matus-id} ($s \ge 1$) and~\eqref{eq:dfz-id} ($r \ge 3$), every coefficient on $\Ing(U_1,U_2;U_3,U_4)$, $I(U_1;U_2\mid U_3)$, $I(U_1;U_3\mid U_2)$, and $I(U_2;U_3\mid U_1)$ is strictly positive. Because $\mathcal{J}$ contains $\{0\}$ and is closed under submodule join $V_1 \vee V_2 = \mathrm{cl}_5(V_1 + V_2)$, every pair $V_1, V_2 \in \mathcal{J}$ has a unique greatest lower bound $V_1 \wedge_{\mathcal{J}} V_2 = \bigvee \{W \in \mathcal{J} : W \subseteq V_1 \cap V_2\} \in \mathcal{J}$, and lattice submodularity on $(\mathcal{J}, \vee, \wedge_{\mathcal{J}})$ implies $S \mapsto \varrho^*(\bigvee_{U \in S} U)$ belongs to the full $48$-variable Boolean Shannon cone $\Gamma_{48}$. In \nolinkurl{verifiers/verify_parity_section_energies.py}, \nolinkurl{verifiers/witness_q7_matus_closed.json} is verified in exact integer arithmetic for closed Howell normal form, inductive join-closure via its $37$ join-irreducibles, sound capacities $\ge \varrho^*$, equalities~\textup{(CI1)}--\textup{(CI3)}, all \texttt{Q7} symmetries, exact complementary slackness against \nolinkurl{verifiers/cert_q7_k2_8_3.json}, all $2{,}342{,}530$ pairwise monotonicities and lattice submodularities, and $75\,\Ing_{\varrho^*}(U_1,U_2;U_3,U_4) \ge 0$ across all $421{,}200$ ($27$-atom) and $4{,}669{,}920$ ($48$-atom) ordered $4$-tuples.
+\end{proof}
+
+\section{Reproducibility and Formal Verification}
+\label{sec:repro}
+
+All Lean~4 proofs, exact rational/integer JSON certificates and witnesses (\nolinkurl{verifiers/cert_q7_k2_8_3.json}, SHA-256 prefix \texttt{2b9d\allowbreak 3f97\allowbreak 9946\allowbreak 56f7}; \nolinkurl{verifiers/cert_q7_k3_11_3.json}, SHA-256 prefix \texttt{cb2a\allowbreak c247\allowbreak 93d7\allowbreak 6ed9}; \nolinkurl{verifiers/witness_ghz_z4_m1.json}, SHA-256 prefix \texttt{1d07\allowbreak 248b\allowbreak 2d88\allowbreak e8e3}; and \nolinkurl{verifiers/witness_q7_matus_closed.json}, SHA-256 prefix \texttt{277d\allowbreak 2424\allowbreak 9075\allowbreak d35f}), and zero-float Python verifiers are archived at \url{https://github.com/Aargau/z4-parity-section-energies} (and in \texttt{anc/} of the arXiv source bundle). Neither Python verifier uses floating-point arithmetic or third-party packages; an abstract-syntax-tree self-audit enforces zero \texttt{float} literals, identifiers, or calls across \nolinkurl{verifiers/*.py}.
+
+From the repository root, full verification runs via:
+\begin{verbatim}
+cd lean && lake exe cache get && lake build Dec2026Bounds Verify && cd ..
+python -I -B verifiers/verify_parity_section_energies.py --selftest
+python -I -B verifiers/verify_ghz_z4_zerosum.py --selftest
+\end{verbatim}
+{\emergencystretch=1.5em
+The Lean build compiles \nolinkurl{lean/Dec2026Bounds/GhzZ4ZeroSum.lean} ($1{,}636$ lines) and verifies via \texttt{\#guard\_msgs in \#print axioms} in \nolinkurl{lean/Verify.lean} that all $13$ exported theorems (\nolinkurl{z4Encode_decode}, \nolinkurl{z4_zero_sum_iff_parity_xor_and_carry_or}, \nolinkurl{z4_vec_zero_sum_iff_ghz_winning}, \nolinkurl{ghz_linear_gauge_invariance}, \nolinkurl{ghz_w1_eq_3_and_upper}, \nolinkurl{ghz_w2_ge_10_and_w3_ge_31}, \nolinkurl{z4_single_copy_polymatroid_collapses_to_two}, \nolinkurl{z4_two_copy_six_J_le_eleven_P_add_thirteen_A}, \nolinkurl{z4_uniform_attains_six_J_eq_eleven_P_add_thirteen_A}, \nolinkurl{z4_section_diff_injective}, \nolinkurl{grenfell_eq6_high_m_failure}, \nolinkurl{beckner_ghz_holder_unique_k3}, and \nolinkurl{beckner_gaussian_vs_cube_phase_transition}) depend only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry} and zero \texttt{native\_decide}. The flag \texttt{-{}-selftest} executes $20$ adversarial negative-control mutant checks ($12/12$ and $8/8$ mutants rejected respectively).\par}
+
+\section{AI Contributions and Cross-Model Audit Protocol}
+\label{sec:ai}
+
+This research was conducted under human direction, synthesis, and final verification (Justin Bronder) using a role-separated multi-vendor protocol across Anthropic Claude Opus~5.6 \& Claude Mythos~5.2, OpenAI GPT-6.3 Astra, and Google Gemini Neon:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Constructions, proofs, and formalization:} Gemini Neon originated the five-step hash-free four-term entropy bound (Theorem~\ref{thm:hash-free-11-4}), the $19$-row scale-$12$ and $17$-row scale-$6$ section-closed \texttt{Q7} pure-Shannon certificates for $E_2(S_f) \le 2^{(8/3)n}$ and $E_3(S_f) \le 2^{(11/3)n}$ (Theorems~\ref{thm:q7-8-3} and~\ref{thm:cubic-11-3}(ii)), the coset-symmetry difference cap $r_{S_f}(d) \le 2^{n-1}$ and finite-$n$ cubic interpolation~\eqref{eq:e3-finite} (Theorem~\ref{thm:cubic-11-3}(i)), the all-$k$ finite-support prime-hash Babenko--Beckner proof, unique $k = 3$ Hölder tangency, and $k = 4 \to 5$ cube phase transition (Theorems~\ref{thm:all-k-beckner} and~\ref{thm:phase-transitions}), the $D_2 = 40$ witness, $n = 3$ Fano-line parity obstruction, subspace-projection bound, Level-$2$ Shor+RLT PSD collapse, coordinate-iterated mixed-norm collapse, and closed-lattice integer \texttt{Q7} Ingleton/Mat\'u\v{s} witness (Theorems~\ref{thm:delsarte-fano}, \ref{thm:shor-rlt}, \ref{thm:matus-invariance}, Proposition~\ref{prop:mixed-norm}), the $m = 1$ non-section witnesses and two-copy $6J \le 11 P_3 + 13 A_3$ certificate (Theorems~\ref{thm:m1-nonsection} and~\ref{thm:two-copy-11-6}), authored the $1{,}636$-line Lean~4.36.0 formalization (\nolinkurl{GhzZ4ZeroSum.lean}), and built the zero-float verifier suite. GPT-6.3 Astra identified the Cauchy--Schwarz GHZ method obstruction from the $k = 2$ Beckner floor ($\rho_{\mathrm{Beckner}}(2) = (16/27)^{1/4} > \sqrt{3}/2$ while leaving room below $\theta_{\mathrm{Pan}}$) and calibrated the cross-frontier significance of the $8/3$ certificate and Beckner phase transition. Claude Opus~5.6 audited the literature attribution of Proposition~\ref{prop:grenfell-thm1} to~\cite[Theorem~1]{GrenfellParity} and isolated the $(\Z/4\Z)$ section-closure mechanism (Remark~\ref{rem:mod4-cut}), while Claude Mythos~5.2 audited the relaxation hierarchy and concurrent December~2026 literature.
+  \item \textbf{Adversarial and blind verification:} All claims underwent paired Assume-True / Assume-False searches, role-separated analytic break-tests, clean-root portability builds, and $20$-mutant zero-float verifier self-tests. AI reviews serve solely as an error-finding mechanism and do not substitute for machine-checked Lean~4 proofs, exact rational certificates, or human peer review.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\emergencystretch=1.5em
+
+\bibitem{Babenko1961}
+K.~I.~Babenko,
+\emph{An inequality in the theory of Fourier integrals},
+Izv.\ Akad.\ Nauk SSSR Ser.\ Mat.\ \textbf{25} (1961), 531--542.
+
+\bibitem{Beckner1975}
+W.~Beckner,
+\emph{Inequalities in Fourier analysis},
+Ann.\ of Math.\ (2) \textbf{102} (1975), no.~1, 159--182.
+
+\bibitem{Bourgain1999}
+J.~Bourgain,
+\emph{On the dimension of Kakeya sets and related maximal inequalities},
+Geom.\ Funct.\ Anal.\ \textbf{9} (1999), no.~2, 256--282.
+
+\bibitem{BKM2022}
+M.~Braverman, S.~Khot, and D.~Minzer,
+\emph{Parallel repetition for the GHZ game: exponential decay},
+preprint, \href{https://arxiv.org/abs/2211.13741}{arXiv:2211.13741} (November 2022).
+
+\bibitem{ChandlerSD}
+J.~Chandler,
+\emph{The classical sum--difference problem},
+manuscript \url{https://github.com/xttglobal/classical-ghz-repetition/blob/2dcd5d01caaa92c36ab696d083438e59e404e86a/companion/sum-difference-2026-11-25.pdf} (November 25, 2026).
+
+\bibitem{ChandlerGHZ}
+J.~Chandler,
+\emph{A geometric lower bound for classical parallel repetition of the GHZ game},
+Zenodo preprint \url{https://doi.org/10.5281/zenodo.24700092} (2026).
+
+\bibitem{Dimitrov2026}
+D.~Dimitrov,
+\emph{Improved upper bound $C_{3b} \le C_{\mathrm{all}} \le 5435582/2985125$ via $Q_{7A}$ with cross-form $a-b+c-d+t$ and two proved DFZ non-Shannon cuts},
+verification archive \url{https://github.com/Dimweaker/c3b-katz-tao-5435582-2985125/tree/f1fde600a40895638dd1fa5d4051adcf8f8f33b1} (December 20, 2026).
+
+\bibitem{Eriksson2026b}
+L.~Eriksson,
+\emph{Breaking the pure-Shannon barrier for the Katz--Tao sum--difference exponent $C_{3b}$ via two Mat\'u\v{s} cuts on the seven-vertex coupling},
+AIRR.SCIENCE \texttt{ARR-2026-475Q9MVKSK8HXS82}, December 12, 2026,
+\url{https://github.com/lluiseriksson/c3b-katz-tao-world-record/tree/5ac7cf200774f73eb1b28bcb3aa6d605844ab1eb}.
+
+\bibitem{Eriksson2026}
+L.~Eriksson,
+\emph{Exact minimax duality and sharp world records for the two-copy Mat\'u\v{s}--Csirmaz sum--difference hierarchy},
+AIRR.SCIENCE \texttt{ARR-2026-4W1AYWVB5V8819ZB}, December 2026,
+\url{https://github.com/lluiseriksson/ghr-c3a-minimax-twocopy-matus}.
+
+\bibitem{GreenRuzsa2019}
+B.~Green and I.~Z.~Ruzsa,
+\emph{On the arithmetic Kakeya conjecture of Katz and Tao},
+Period.\ Math.\ Hungar.\ \textbf{78} (2019), 135--151.
+
+\bibitem{GrenfellGHZ34}
+M.~Grenfell,
+\emph{Exact values for three and four parallel GHZ games},
+Hexagon preprint \url{https://hexagonmath.org/2612.10441v1} (December 28, 2026).
+
+\bibitem{GrenfellParity}
+M.~Grenfell,
+\emph{The GHZ repetition rate and Shin's sum--difference conjecture: equivalent forms of two open problems},
+Hexagon preprint \url{https://hexagonmath.org/2612.10449v1} (December 28, 2026).
+
+\bibitem{GrenfellCubic}
+M.~Grenfell,
+\emph{A cubic energy test for classical GHZ repetition},
+Hexagon preprint \url{https://hexagonmath.org/2612.11464v1} (December 29, 2026).
+
+\bibitem{Iqbal2026f}
+R.~Iqbal,
+\emph{Exact pure-Shannon proof of $C_{3b} \le C_{\mathrm{all}} \le 122/67$ via $7$-vertex conditional-copy exchangeability},
+verification archive \url{https://github.com/abdulrahimiqbal/verified-world-records/tree/00d4e4acac99c86358b61959a5b7b0019b10a453/examples/c3b_katz_tao} (December 10, 2026).
+
+\bibitem{KatzTao1999}
+N.~H.~Katz and T.~Tao,
+\emph{Bounds on arithmetic projections, and applications to the Kakeya conjecture},
+Math.\ Res.\ Lett.\ \textbf{6} (1999), no.~5--6, 625--630.
+
+\bibitem{KatzTao2002}
+N.~H.~Katz and T.~Tao,
+\emph{New bounds for Kakeya problems},
+J.\ Anal.\ Math.\ \textbf{87} (2002), 231--263.
+
+\bibitem{Matus2007}
+F.~Mat\'u\v{s},
+\emph{Infinitely many information inequalities},
+in \emph{Proc.\ IEEE Int.\ Symp.\ Information Theory (ISIT)}, 2007, pp.~41--44.
+
+\bibitem{Pantano2026}
+J.~Pantano,
+\emph{All-abelian-groups upper bound $C_{3b} \le 229318770171013/125937880980544$ via chained $5$-step conditional-copy coupling and Lean~4.36.0 proof},
+Zenodo archive \url{https://doi.org/10.5281/zenodo.25706682} (December 27, 2026).
+
+\bibitem{Shin2026}
+T.~Shin,
+\emph{A Gaussian lower bound construction for the sum--difference constant},
+preprint, \href{https://arxiv.org/abs/2612.36044}{arXiv:2612.36044} (December 2026).
+
+\bibitem{Singletaps2026}
+singletaps,
+\emph{A common construction for the Katz--Tao exponent and repeated GHZ},
+Zenodo archive \url{https://doi.org/10.5281/zenodo.25416887} and \url{https://github.com/singletaps/ghz-sum-difference/tree/99add08} (December 19, 2026).
+
+\bibitem{TaoOpt3b}
+T.~Tao et al.,
+\emph{Optimization Problems: Kakeya-type sum--difference constant ($3\mathrm{b}$)},
+\url{https://github.com/teorth/optimizationproblems/blob/main/constants/3b.md} (accessed December 29, 2026).
+
+\bibitem{Tiruviluamala2026c}
+N.~Tiruviluamala,
+\emph{All-abelian-groups upper bound $C_{3b} \le 18237320364/10015618667$ via a $4$-copy $10$-vertex coupling},
+verification archive \url{https://github.com/theslyprofessor/opt-certs-2026-12/tree/2c23ad9e8aaf3cea253842fe8b0950d6d6e2f8d3/C_3b_ub_v4} (December 25, 2026).
+
+\bibitem{ZhangYeung1998}
+Z.~Zhang and R.~W.~Yeung,
+\emph{On characterization of entropy function via information inequalities},
+IEEE Trans.\ Inform.\ Theory \textbf{44} (1998), no.~4, 1440--1452.
+
+\bibitem{Zong2026}
+Y.~Zong,
+\emph{Sum--difference entropy and the classical value of repeated GHZ},
+preprint, \href{https://arxiv.org/abs/2612.32114}{arXiv:2612.32114} (December 2026).
+
+\end{thebibliography}
+
+\end{document}

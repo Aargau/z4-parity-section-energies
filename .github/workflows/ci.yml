@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean:
+    name: Lean 4 build and Verify.lean axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache and build
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build Dec2026Bounds Verify
+
+  python:
+    name: Pure-stdlib exact rational/integer verifiers and mutation self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standalone exact verifiers and mutation self-tests
+        run: |
+          python -I -B -c "import ast,pathlib; [(_ for _ in ()).throw(AssertionError(p)) for p in pathlib.Path('verifiers').glob('*.py') for n in ast.walk(ast.parse(p.read_text())) if (isinstance(n,ast.Constant) and isinstance(n.value,float)) or (isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='float')]"
+          python -I -B verifiers/verify_parity_section_energies.py --selftest
+          python -I -B verifiers/verify_ghz_z4_zerosum.py --selftest
