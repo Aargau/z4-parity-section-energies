@@ -4,7 +4,7 @@ Companion Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, `1,
 
 > **Parity-Section $L^k$ Difference Energies on $(\mathbb{Z}/4\mathbb{Z})^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition**
 > Justin Bronder (Corabo Inc., San Jose, CA; ORCID `0009-0006-0452-8314`)
-> Manuscript: [`paper/z4_parity_section_energies.pdf`](paper/z4_parity_section_energies.pdf) ([`paper/z4_parity_section_energies.tex`](paper/z4_parity_section_energies.tex))
+> Preprint: [`hexagon:2612.12062v1`](https://hexagonmath.org/2612.12062v1) · Manuscript: [`paper/z4_parity_section_energies.pdf`](paper/z4_parity_section_energies.pdf) ([`paper/z4_parity_section_energies.tex`](paper/z4_parity_section_energies.tex))
 
 ---
 
