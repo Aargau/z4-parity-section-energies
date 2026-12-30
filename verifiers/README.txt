@@ -1,5 +1,5 @@
 Ancillary Verification Suite for:
-"Parity-Section L^k Difference Energies on (Z/4Z)^n: Exact Shannon Certificates,
+"Parity-Section Difference Energies Modulo Four: Exact Shannon Certificates,
 Babenko-Beckner Phase Transitions, and Parallel GHZ Repetition"
 Author: Justin Bronder (Corabo Inc., San Jose, CA; bronder@corabo.com)
 Repository: https://github.com/Aargau/z4-parity-section-energies

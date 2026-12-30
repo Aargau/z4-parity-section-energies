@@ -1,10 +1,10 @@
-# Parity-Section $L^k$ Difference Energies on $(\mathbb{Z}/4\mathbb{Z})^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition
+# Parity-Section Difference Energies Modulo Four: Exact Shannon Certificates, Babenko–Beckner Phase Transitions, and Parallel GHZ Repetition
 
 Companion Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, `1,636` lines, `0` `sorry`, `0` `native_decide`, `13` audited theorems in `lean/Verify.lean`), pure-integer $(\mathbb{Z}/4\mathbb{Z})$-submodule Shannon certificates, and AST-enforced zero-floating-point Python standard-library verifiers (`verifiers/`, `20/20` adversarial negative-control mutants rejected) for the preprint:
 
-> **Parity-Section $L^k$ Difference Energies on $(\mathbb{Z}/4\mathbb{Z})^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition**
+> **Parity-Section Difference Energies Modulo Four: Exact Shannon Certificates, Babenko–Beckner Phase Transitions, and Parallel GHZ Repetition**
 > Justin Bronder (Corabo Inc., San Jose, CA; ORCID `0009-0006-0452-8314`)
-> Manuscript: [`paper/z4_parity_section_energies.pdf`](paper/z4_parity_section_energies.pdf) ([`paper/z4_parity_section_energies.tex`](paper/z4_parity_section_energies.tex))
+> Hexagon: `hexagon:2612.12062v1` · Manuscript: [`paper/z4_parity_section_energies.pdf`](paper/z4_parity_section_energies.pdf) ([`paper/z4_parity_section_energies.tex`](paper/z4_parity_section_energies.tex))
 
 ---
 
