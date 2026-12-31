@@ -1,6 +1,6 @@
 # Parity-Section $L^k$ Difference Energies on $(\mathbb{Z}/4\mathbb{Z})^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition
 
-Companion Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, `1,636` lines, `0` `sorry`, `0` `native_decide`, `13` audited theorems in `lean/Verify.lean`), pure-integer $(\mathbb{Z}/4\mathbb{Z})$-submodule Shannon certificates, and AST-enforced zero-floating-point Python standard-library verifiers (`verifiers/`, `20/20` adversarial negative-control mutants rejected) for the preprint:
+Companion Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, `1,636` lines, `0` `sorry`, `0` `native_decide`, `13` audited theorems in `lean/Verify.lean`), pure-integer $(\mathbb{Z}/4\mathbb{Z})$-submodule Shannon certificates, and AST-enforced zero-floating-point Python standard-library verifiers (`verifiers/`, `22/22` adversarial negative-control mutants rejected) for the preprint:
 
 > **Parity-Section $L^k$ Difference Energies on $(\mathbb{Z}/4\mathbb{Z})^n$: Exact Shannon Certificates, Babenko--Beckner Phase Transitions, and Parallel GHZ Repetition**
 > Justin Bronder (Corabo Inc., San Jose, CA; ORCID `0009-0006-0452-8314`)
@@ -23,7 +23,8 @@ For any deterministic $n$-round GHZ response map $f : \mathbb{F}_2^n \to \mathbb
 | **Theorem 3.1** | Coset-simplex Bauer vertex attainment ($\max_{\mathcal{P}_n} E_2 = \max_{S_f} E_2 \le \frac{1}{2}(8^n + 4^n)$) and $1$-step true-section inductive ratio jump $R_1 = 6, R_2 = 6, R_3 = \frac{54}{7}$ | Analytic proof + `verify_parity_section_energies.py` (exhaustive $n=1,2,3$) |
 | **Theorem 3.2** | Single-copy $5$-step hash-free four-term bound $4 H(X_1,X_2,X_3) \le 11 P_4 + 13 A_4$ on $G_m$ (sharp at uniform), implying $E_2(S_f) \le 2^{(11/4)n}$ | Analytic proof + `verify_parity_section_energies.py` |
 | **Theorem 3.4** | $19$-row scale-$12$ pure-Shannon section-closed `Q7` identity proving unconditionally $E_2(S_f) \le 2^{(8/3)n} = (4\sqrt[3]{4})^n \approx 6.34960421^n$ | `verify_parity_section_energies.py` + `cert_q7_k2_8_3.json` |
-| **Theorem 3.5** | Coset-symmetry cap $r_{S_f}(d) \le 2^{n-1}$ ($d \ne 0$), first unconditional cubic bound $E_3(S_f) \le \frac{1}{2}\cdot 2^{(11/3)n} + \frac{1}{2}\cdot 8^n$, and $17$-row, $26$-equality scale-$6$ `Q7` certificate for $\log_2 E_3(S_f) \le \frac{11}{3}n$ | `verify_parity_section_energies.py` + `cert_q7_k3_11_3.json` |
+| **Theorem 3.5** | Coset-symmetry cap $r_{S_f}(d) \le 2^{n-1}$ ($d \ne 0$), finite-$n$ cubic interpolation $E_3(S_f) \le \frac{1}{2}\cdot 2^{(11/3)n} + \frac{1}{2}\cdot 8^n$ (tighter at $n = 1$, $\approx 10.3496$), and $17$-row, $26$-equality scale-$6$ `Q7` certificate for $\log_2 E_3(S_f) \le \frac{11}{3}n$ | `verify_parity_section_energies.py` + `cert_q7_k3_11_3.json` |
+| **Corollary 3.6** | Sheared parity-section difference injectivity on $(U, V) = (X_1, Y_1 - X_1)$ and $(\mathbb{Z}/4\mathbb{Z})^5$ replay of Iqbal's $24$-row pure-Shannon `Q7` identity proving $67 H(X_1,Y_1) - 46 H(Y_1 - X_1) \le 76n$ and $E_3(S_f) \le 2^{(80/23)n} \approx 11.14450682^n$ (tighter for all $n \ge 2$) | `verify_parity_section_energies.py` + `cert_q7_k3_sheared_80_23.json` |
 | **Theorem 4.1** | Self-contained prime-hashed discrete-Gaussian lower bound $b_k^* \ge b_k^{\mathrm{Gauss}} = \frac{2^{k+2} k^{k/2}}{(k+1)^{(k+1)/2}}$ for all $k \ge 2$ ($b_2^* \ge \frac{32}{3\sqrt{3}} \approx 6.15840287$) | Analytic proof in §4.1 |
 | **Theorem 4.3** | Unique $k = 3$ GHZ Hölder tangency ($\rho_{\mathrm{Beckner}}(k) \ge \frac{\sqrt{3}}{2}$ with equality iff $k = 3$) and $k = 4 \to 5$ Gaussian-vs-cube phase transition ($b_k^{\mathrm{Gauss}} > 2^k+2$ for $k=2,3,4$; $2^k+2 > b_k^{\mathrm{Gauss}}$ for all $k \ge 5$; global extremality open) | Lean 4 (`GhzZ4ZeroSum.lean`) + `verify_parity_section_energies.py` |
 | **Theorem 5.1** | Delsarte witness $D_2 = 40$ ($\lim_{n\to\infty} D_n^{1/n} \ge \sqrt{40} > 2^{2\theta_{\mathrm{Pan}}-1}$), $D_3 \ge 240$, $n = 3$ Fano-line parity obstruction $D_3 < 288$ ($0 / 16{,}384$ configurations), and all-$n$ subspace projection ($n \ge d_0 \ge 1$) | Analytic proof + `verify_parity_section_energies.py` |
@@ -37,7 +38,7 @@ For any deterministic $n$-round GHZ response map $f : \mathbb{F}_2^n \to \mathbb
 - `paper/z4_parity_section_energies.tex`, `paper/z4_parity_section_energies.pdf` — Authoritative LaTeX manuscript and compiled PDF.
 - `lean/` — Portable Lean 4.36.0 + Mathlib formalization (`Dec2026Bounds/GhzZ4ZeroSum.lean` and `Verify.lean` axiom audit).
 - `verifiers/` — Pure Python 3 standard-library zero-float verifiers, exact rational/integer certificates, and `README.txt` (packaged as `anc/` for arXiv).
-- `.github/workflows/ci.yml` — Ubuntu CI workflow running the Lean 4 build, `Verify.lean` axiom check, AST zero-float gate, and `20/20` negative-control mutant self-tests.
+- `.github/workflows/ci.yml` — Ubuntu CI workflow running the Lean 4 build, `Verify.lean` axiom check, AST zero-float gate, and `22/22` negative-control mutant self-tests.
 
 ---
 
@@ -47,7 +48,7 @@ For any deterministic $n$-round GHZ response map $f : \mathbb{F}_2^n \to \mathbb
 # 1. Lean 4.36.0 formalization and Verify.lean axiom audit
 cd lean && lake exe cache get && lake build Dec2026Bounds Verify && cd ..
 
-# 2. Pure-stdlib zero-float Python verifiers and 20-mutant negative-control self-tests
+# 2. Pure-stdlib zero-float Python verifiers and 22-mutant negative-control self-tests
 python -I -B verifiers/verify_parity_section_energies.py --selftest
 python -I -B verifiers/verify_ghz_z4_zerosum.py --selftest
 ```
