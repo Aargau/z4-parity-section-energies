@@ -11,14 +11,14 @@ on (Z/4Z)^n (`z4-parity-section-energies`):
   3. Theorem 3.4 (Exact 8/3 Certificate): Exact Howell-submodule & Pontryagin-meet verification on (Z/4Z)^5
      of the 19-inequality, 20-equality scale-12 pure-integer Shannon certificate (`cert_q7_k2_8_3.json`)
      proving unconditionally that log_2 E_2(S_f) = 2 H(A, B) - H(A + B) <= (8/3) n for all n >= 1.
-  4. Theorem 3.5 & Corollary 3.6 (Grenfell Cubic 11/3 & Sheared 80/23 Certificates): Exact Howell-submodule
+  4. Theorem 3.5 & Corollary 3.6 (Grenfell Cubic 11/3 & Sheared 66/19 Certificates): Exact Howell-submodule
      verification of the 17-inequality, 26-equality scale-6 pure-integer Shannon certificate (`cert_q7_k3_11_3.json`)
      proving log_2 E_3(S_f) = 3 H(A, B) - 2 H(A + B) <= (11/3) n alongside the finite-n interpolation bound
      E_3(S_f) <= (1/2) * 2^{(11/3) n} + (1/2) * 8^n, and exact sheared parity-section verification over (Z/4Z)^5
-     (`cert_q7_k3_sheared_80_23.json`, replaying Iqbal's 24-row pure-Shannon Q7 C_3b <= 122/67 identity under
-     Grenfell's sheared coordinates (U, V) = (X_1, Y_1 - X_1)) proving 67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n
-     and log_2 E_3(S_f) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (80/23) n (plus exact rational check of Pantano's
-     non-Shannon Q7D_chained combination 150361211623757 / 43229550853458).
+     (`cert_q7_k3_sheared_66_19.json`, direct asymmetric b = 2/3 pure-Shannon Q7 certificate under Grenfell's
+     sheared coordinates (U, V) = (X_1, Y_1 - X_1)) proving 57 H(X_1, Y_1) - 38 H(Y_1 - X_1) <= 66 n and
+     log_2 E_3(S_f) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (66/19) n (beating both Iqbal + subadditivity 80/23 and
+     Pantano's non-Shannon Q7D_chained + subadditivity 150361211623757 / 43229550853458).
   5. Theorems 4.3, 5.1 & 5.3 (All-k Phase Transitions, Delsarte Fano Obstruction & Level-2 Shor+RLT Collapse):
      Zero-float verification across k = 1..25 of unique k = 3 Babenko-Beckner GHZ Holder tangency and
      k = 4 -> 5 cube phase transition, exact rational verification of Delsarte witnesses D_2 = 40
@@ -572,25 +572,28 @@ def verify_q7_energy_shannon_cert(cert: dict, target_k: int = 2, scale_den: int 
     return rhs_total
 
 
-def verify_sheared_q7_cubic_cert(cert: dict, scale_den: int = 23, claimed_bound: F = F(80, 23)) -> F:
+def verify_sheared_q7_cubic_cert(cert: dict, scale_den: int = 19, claimed_bound: F = F(66, 19)) -> F:
     """Zero-float Howell-submodule & Pontryagin-meet verifier on (Z/4Z)^5 for Corollary 3.6
-    (`cert_q7_k3_sheared_80_23.json`), under Grenfell's sheared coordinates (U, V) = (X_1, Y_1 - X_1):
+    (`cert_q7_k3_sheared_66_19.json`), under Grenfell's sheared coordinates (U, V) = (X_1, Y_1 - X_1):
       1. Proves algebraically from the 14 parity-section closure rules 2 U_r -> U_r and 2(U_r + V_r) -> U_r + V_r
-         alone that <U_r - V_r> == <U_r, V_r> (sheared difference injectivity) holds for all 7 Q7 pairs,
+         alone that <U_r - V_r> == <U_r, V_r> and <U_r, 2V_r> == <U_r, V_r> hold for all 7 Q7 pairs,
          whereas V = Y_1 - X_1 is NOT section-closed (provable capacity 2, so H(V) <= n is unsound).
-      2. Verifies Iqbal's standalone 24-row pure-Shannon Q7 identity (`ineqs[2:23]` + `eqs`) telescopes on (Z/4Z)^5
-         to 67 H(U, V) - 46 H(V) - 46 H(U) - 30 H(U + V) <= 0 (so 67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n).
-      3. Verifies the full scale-23 certificate (`ineqs` + `eqs`) telescopes identically to
-         3 H(U, V) - 2 H(V) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (80/23) n.
-      4. Cross-checks in exact Fraction arithmetic Pantano's Q7D_chained combination 150361211623757 / 43229550853458."""
+      2. Verifies the 26-inequality, 29-equality scale-19 pure-Shannon Q7 certificate (`ineqs` + `eqs`) telescopes
+         identically to 57 H(U, V) - 38 H(V) <= 39 H(U) + 27 H(U + V) <= 66 n, i.e.,
+         3 H(U, V) - 2 H(V) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (66/19) n (zero subadditivity dilution).
+      3. Cross-checks in exact Fraction arithmetic that 66/19 strictly beats both Pantano's non-Shannon Q7D_chained
+         + subadditivity bound 150361211623757 / 43229550853458 and Iqbal + subadditivity 80/23."""
     require(cert.get("coordinate_mode") == "sheared_u_upv", "Expected coordinate_mode == 'sheared_u_upv'")
-    require(isinstance(cert.get("credit"), str) and "Iqbal" in cert["credit"], "Missing Iqbal credit metadata")
+    require(cert.get("scale") == scale_den, f"Expected scale {scale_den}, got {cert.get('scale')}")
+    require(isinstance(cert.get("credit"), str) and "GrenfellCubic" in cert["credit"], "Missing credit metadata")
     cl5_sh = make_cl5(SHEARED_SEC_RULES_5)
 
     for idx_p, (uk, vk) in enumerate(Q7_PAIRS):
         diff_cl = cl5_sh([lin5((1, uk), (3, vk))])
+        u_2v_cl = cl5_sh([uk, lin5((2, vk))])
         pair_cl = cl5_sh([uk, vk])
         require(diff_cl == pair_cl, f"Sheared Q7 pair {idx_p} failed algebraic difference-injectivity closure")
+        require(u_2v_cl == pair_cl, f"Sheared Q7 pair {idx_p} failed <U_r, 2V_r> == <U_r, V_r> closure")
 
     def as_flat(raw) -> tuple[tuple[int, ...], ...]:
         t = tuple(tuple(int(x) for x in r) for r in raw)
@@ -676,33 +679,9 @@ def verify_sheared_q7_cubic_cert(cert: dict, scale_den: int = 23, claimed_bound:
                 raise VerificationError(f"Unknown sheared equality tag: {kind}")
 
     h_uv = cl5_sh([E_A, E_B])
-    h_u = cl5_sh([E_A])
     h_v = cl5_sh([E_B])
-    h_upv = cl5_sh([lin5((1, E_A), (1, E_B))])
 
-    # Check Iqbal's standalone 24-row identity: 67 H(U,V) - 46 H(V) - 46 H(U) - 30 H(U+V) <= 0
-    sl = cert.get("iqbal_sub_slice")
-    require(isinstance(sl, list) and len(sl) == 2 and sl[1] - sl[0] == 21, "Expected 21-row iqbal_sub_slice")
-    acc_iqb: dict[tuple[tuple[int, ...], ...], F] = {}
-    for w_int, m in cert["ineqs"][int(sl[0]) : int(sl[1])]:
-        require(type(w_int) is int and w_int > 0 and m[0] == "SUB", "Invalid Iqbal SUB slice row")
-        hi, hj, hjn, hmt = as_flat(m[1]), as_flat(m[2]), as_flat(m[3]), as_flat(m[4])
-        require(cl5_sh(hi + hj) == hjn, "Invalid join in Iqbal SUB slice")
-        require(all(in_howell(r, meet_z4(hi, hj, 5), 5) for r in hmt), "Invalid meet in Iqbal SUB slice")
-        wf = F(w_int)
-        acc_iqb[hjn] = acc_iqb.get(hjn, F(0)) + wf
-        acc_iqb[hmt] = acc_iqb.get(hmt, F(0)) + wf
-        acc_iqb[hi] = acc_iqb.get(hi, F(0)) - wf
-        acc_iqb[hj] = acc_iqb.get(hj, F(0)) - wf
-    accumulate_eqs(acc_iqb, F(1))
-    acc_iqb[h_uv] = acc_iqb.get(h_uv, F(0)) - F(67)
-    acc_iqb[h_v] = acc_iqb.get(h_v, F(0)) + F(46)
-    acc_iqb[h_u] = acc_iqb.get(h_u, F(0)) + F(46)
-    acc_iqb[h_upv] = acc_iqb.get(h_upv, F(0)) + F(30)
-    acc_iqb.pop((), None)
-    require(all(val == 0 for val in acc_iqb.values()), "Standalone 24-row Iqbal identity failed to telescope on (Z/4Z)^5")
-
-    # Full scale-23 verification of 3 H(U, V) - 2 H(V) <= (80/23) n
+    # Full scale-19 verification of 3 H(U, V) - 2 H(V) <= (66/19) n
     acc: dict[tuple[tuple[int, ...], ...], F] = {}
     rhs_total = F(0)
     den = F(scale_den)
@@ -749,14 +728,19 @@ def verify_sheared_q7_cubic_cert(cert: dict, scale_den: int = 23, claimed_bound:
     if rhs_total > claimed_bound:
         raise VerificationError(f"Certified sheared bound {rhs_total} > claimed {claimed_bound}")
 
-    # Cross-check Pantano Q7D_chained rational combination (Remark 3.7)
+    # Cross-check exact rational improvements over Pantano Q7D_chained + subadditivity and Iqbal + subadditivity (Remark 3.7)
     d_pan = 125937880980544
     w_x_pan = 86459101706916
     w_xpy_pan = 56400566757181
     pan_exp = F(2 * (w_x_pan + w_xpy_pan) + 2 * (3 * w_x_pan - 2 * d_pan), w_x_pan)
+    iqb_exp = F(80, 23)
     require(
-        3 * w_x_pan > 2 * d_pan and pan_exp == F(150361211623757, 43229550853458) < F(80, 23),
-        "Pantano sheared cubic combination mismatch",
+        3 * w_x_pan > 2 * d_pan
+        and pan_exp == F(150361211623757, 43229550853458)
+        and F(66, 19) - iqb_exp == F(-2, 437)
+        and F(66, 19) - pan_exp == F(-3712664523155, 821361466215702)
+        and F(66, 19) < pan_exp < iqb_exp,
+        "Sheared 66/19 rational comparison against Pantano and Iqbal benchmarks failed",
     )
     return rhs_total
 
@@ -1322,9 +1306,9 @@ def run_selftest(cert_k2: dict, cert_k3: dict, cert_k3_sheared: dict, witness_ma
     # M13: Unsound capacity bound claiming H(Y_1 - X_1) <= n on non-section sheared difference V
     m13 = copy.deepcopy(cert_k3_sheared)
     m13["ineqs"].append([1, ["CAP", [[0, 1, 0, 0, 0]], 1]])
-    expect_fail("M13_unsound_sheared_v_capacity_cap", lambda: verify_sheared_q7_cubic_cert(m13, 23, F(80, 23)))
-    # M14: Overtight sheared k=3 cubic bound claim (79/23 < 80/23)
-    expect_fail("M14_overtight_sheared_k3_bound", lambda: verify_sheared_q7_cubic_cert(cert_k3_sheared, 23, F(79, 23)))
+    expect_fail("M13_unsound_sheared_v_capacity_cap", lambda: verify_sheared_q7_cubic_cert(m13, 19, F(66, 19)))
+    # M14: Overtight sheared k=3 cubic bound claim (65/19 < 66/19)
+    expect_fail("M14_overtight_sheared_k3_bound", lambda: verify_sheared_q7_cubic_cert(cert_k3_sheared, 19, F(65, 19)))
 
 
 def main() -> int:
@@ -1336,7 +1320,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cert", type=Path, default=base_dir / "cert_q7_k2_8_3.json")
     parser.add_argument("--cubic-cert", type=Path, default=base_dir / "cert_q7_k3_11_3.json")
-    parser.add_argument("--sheared-cubic-cert", type=Path, default=base_dir / "cert_q7_k3_sheared_80_23.json")
+    parser.add_argument("--sheared-cubic-cert", type=Path, default=base_dir / "cert_q7_k3_sheared_66_19.json")
     parser.add_argument("--matus-witness", type=Path, default=base_dir / "witness_q7_matus_closed.json")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
@@ -1364,9 +1348,9 @@ def main() -> int:
     print(f"[4/8] Theorem 3.5 (17-Row, 26-Equality Scale-6 Pure-Shannon Q7 on Cubic E_3 => log_2 b_3* <= {rhs_k3}) PASSED")
 
     cert_k3_sheared = json.loads(args.sheared_cubic_cert.read_text(encoding="utf-8"))
-    rhs_k3_sh = verify_sheared_q7_cubic_cert(cert_k3_sheared, scale_den=23, claimed_bound=F(80, 23))
-    require(rhs_k3_sh == F(80, 23), "sheared k=3 bound != 80/23")
-    print(f"[5/8] Corollary 3.6 (Sheared (Z/4Z)^5 Iqbal Q7 Replay => 67 H(X,Y) - 46 H(Y-X) <= 76n & log_2 b_3* <= {rhs_k3_sh}) PASSED")
+    rhs_k3_sh = verify_sheared_q7_cubic_cert(cert_k3_sheared, scale_den=19, claimed_bound=F(66, 19))
+    require(rhs_k3_sh == F(66, 19), "sheared k=3 bound != 66/19")
+    print(f"[5/8] Corollary 3.6 (Sheared (Z/4Z)^5 Scale-19 Pure-Shannon Q7 => 57 H(X,Y) - 38 H(Y-X) <= 66n & log_2 b_3* <= {rhs_k3_sh}) PASSED")
 
     d2_v, d3_v = verify_all_k_beckner_and_delsarte_fano()
     print(f"[6/8] Theorems 4.3, 5.1 & 5.3 (All-k Beckner k=3 Uniqueness, k=4->5 Phase Transition, D_2={d2_v}, D_3>={d3_v}, 0/16384 Fano, Shor+RLT Collapse) PASSED")

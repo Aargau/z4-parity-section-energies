@@ -56,6 +56,15 @@ Machine-checked Lean 4 formalization of the structural theorems for Frontier B2
    does not strictly exceed `ρ = √3 / 2`), and that the discrete-Gaussian base exceeds the flat
    Boolean cube `E_k({0, 1}) = 2^k + 2` for `k ∈ {2, 3, 4}` (`(2^k + 2)^2 * (k + 1)^(k + 1) < 2^(2k + 4) * k^k`)
    before reversing strictly for every `k ≥ 5`.
+7. **Sheared Parity-Section Difference Injectivity & Scale-19 `66/19` `Q7` Telescoping
+   (`z4_sheared_section_diff_injective`, `sheared_q7_cubic_66_19_telescoping`):**
+   Proves for every `n : ℕ` and every full parity section `S_f` (`ghzSectionX1 f`) that Grenfell's
+   sheared difference map `(x, y) ↦ 2 * X₁(x) - Y₁(y)` is injective on `(Fin n → Bool)²`, and
+   verifies the `60`-flat, `24`-submodularity, `29`-equality scale-`19` pure-Shannon telescoping
+   identity `57 * H(U, V) - 38 * H(V) ≤ 39 * H(U) + 27 * H(U + V)` (`3 * H(U, V) - 2 * H(V) ≤ (66 / 19) * n`)
+   alongside the exact rational comparisons `66 / 19 - 80 / 23 = -2 / 437 < 0`,
+   `66 / 19 - 150361211623757 / 43229550853458 = -3712664523155 / 821361466215702 < 0`,
+   and GHZ Hölder rate exponent `((66 / 19) - 4) / 3 = -10 / 57`.
 
 Zero `sorry`, zero `native_decide`, standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
 -/
@@ -1632,5 +1641,191 @@ theorem beckner_gaussian_vs_cube_phase_transition :
           k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨
           k = 10 ∨ k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 := by omega
       rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
+
+/-! ## Section 7: Sheared Parity-Section Difference Injectivity & Scale-19 `66/19` `Q7` Telescoping -/
+
+private lemma z4Encode_sheared_step1_y (p₁ b₁ p₂ b₂ p₁' b₁' p₂' b₂' : Bool)
+    (h : 2 * z4Encode p₁ b₁ - z4Encode p₂ b₂ = 2 * z4Encode p₁' b₁' - z4Encode p₂' b₂') :
+    p₂ = p₂' := by
+  revert p₁ b₁ p₂ b₂ p₁' b₁' p₂' b₂'
+  decide
+
+private lemma z4Encode_double_inj_x (p₁ b₁ p₁' b₁' : Bool)
+    (h : 2 * z4Encode p₁ b₁ = 2 * z4Encode p₁' b₁') :
+    p₁ = p₁' := by
+  revert p₁ b₁ p₁' b₁'
+  decide
+
+/--
+**Corollary 3.6(i) (`z4_sheared_section_diff_injective`):**
+For every dimension `n : ℕ` and every deterministic map `f : (Fin n → Bool) → (Fin n → Bool)`
+with full parity section `S_f` (`ghzSectionX1 f`), Grenfell's sheared difference map
+`(x, y) ↦ U - V = 2 * ghzSectionX1 f x - ghzSectionX1 f y` (where `U = X₁(x)` and `V = Y₁(y) - X₁(x)`)
+is **injective** on `(Fin n → Bool) × (Fin n → Bool)`.
+-/
+theorem z4_sheared_section_diff_injective {n : ℕ}
+    (f : (Fin n → Bool) → (Fin n → Bool))
+    (x y x' y' : Fin n → Bool)
+    (hdiff : 2 * ghzSectionX1 f x - ghzSectionX1 f y = 2 * ghzSectionX1 f x' - ghzSectionX1 f y') :
+    (x, y) = (x', y') := by
+  have hy : y = y' := by
+    funext i
+    have hi : 2 * z4Encode (x i) (f x i) - z4Encode (y i) (f y i) =
+        2 * z4Encode (x' i) (f x' i) - z4Encode (y' i) (f y' i) := by
+      simpa [ghzSectionX1] using congrFun hdiff i
+    exact z4Encode_sheared_step1_y _ _ _ _ _ _ _ _ hi
+  subst hy
+  have h2x : 2 * ghzSectionX1 f x = 2 * ghzSectionX1 f x' := by
+    simpa [sub_add_cancel] using congrArg (· + ghzSectionX1 f y) hdiff
+  have hx : x = x' := by
+    funext i
+    have hi : 2 * z4Encode (x i) (f x i) = 2 * z4Encode (x' i) (f x' i) := by
+      simpa [ghzSectionX1] using congrFun h2x i
+    exact z4Encode_double_inj_x _ _ _ _ hi
+  exact Prod.ext hx rfl
+
+/-- `60`-flat submodularity & symmetry hypotheses of `cert_q7_k3_sheared_66_19.json`
+(`0 = ⊥`, `9 = ⟨V⟩`, `29 = ⟨U⟩`, `38 = ⟨U, V⟩`, `55 = ⟨U + V⟩`). -/
+structure ShearedQ7Cert6619Hyp (h : ℕ → ℝ) : Prop where
+  h0 : h 0 = 0
+  hs0 : h 49 + h 0 ≤ h 1 + h 48
+  hs1 : h 11 + h 0 ≤ h 2 + h 9
+  hs2 : h 13 + h 0 ≤ h 4 + h 9
+  hs3 : h 20 + h 0 ≤ h 4 + h 19
+  hs4 : h 32 + h 0 ≤ h 6 + h 45
+  hs5 : h 57 + h 0 ≤ h 8 + h 58
+  hs6 : h 12 + h 0 ≤ h 9 + h 22
+  hs7 : h 21 + h 0 ≤ h 19 + h 25
+  hs8 : h 20 + h 28 ≤ h 24 + h 26
+  hs9 : h 53 + h 0 ≤ h 28 + h 52
+  hs10 : h 35 + h 0 ≤ h 29 + h 51
+  hs11 : h 50 + h 59 ≤ h 52 + h 54
+  hs12 : h 47 + h 0 ≤ h 59 + h 46
+  hs13 : h 15 + h 1 ≤ h 5 + h 11
+  hs14 : h 18 + h 6 ≤ h 7 + h 23
+  hs15 : h 42 + h 3 ≤ h 12 + h 34
+  hs16 : h 14 + h 24 ≤ h 17 + h 20
+  hs17 : h 43 + h 27 ≤ h 17 + h 53
+  hs18 : h 42 + h 6 ≤ h 35 + h 15
+  hs19 : h 33 + h 52 ≤ h 37 + h 49
+  hs20 : h 42 + h 10 ≤ h 16 + h 39
+  hs21 : h 34 + h 31 ≤ h 32 + h 33
+  hs22 : h 41 + h 30 ≤ h 33 + h 39
+  hs23 : h 42 + h 7 ≤ h 36 + h 15
+  he0 : 2 * h 38 = h 40 + h 29
+  he1 : 2 * h 40 = h 41 + h 13
+  he2 : 2 * h 41 = h 42 + h 56
+  he3 : h 1 = h 29
+  he4 : h 2 = h 3
+  he5 : h 4 = h 9
+  he6 : h 8 = h 19
+  he7 : h 8 = h 48
+  he8 : h 19 = h 22
+  he9 : h 19 = h 55
+  he10 : h 24 = h 25
+  he11 : h 24 = h 58
+  he12 : h 26 = h 27
+  he13 : h 29 = h 45
+  he14 : h 48 = h 51
+  he15 : h 5 = h 31
+  he16 : h 10 = h 38
+  he17 : h 17 = h 20
+  he18 : h 21 = h 23
+  he19 : h 30 = h 46
+  he20 : h 37 = h 49
+  he21 : h 54 = h 57
+  he22 : h 14 = h 40
+  he23 : h 16 = h 18
+  he24 : h 33 = h 39
+  he25 : h 36 = h 47
+  he26 : h 43 = h 44
+  he27 : h 43 = h 50
+  he28 : h 44 = h 56
+
+/--
+**Corollary 3.6(ii) (`sheared_q7_cubic_66_19_telescoping`):**
+1. Any `60`-flat sheared `Q7` entropy vector `h : ℕ → ℝ` satisfying `ShearedQ7Cert6619Hyp h`
+   (`24` submodularities, `3` conditional-independence equalities, and `26` `Q7` symmetry equalities
+   from `cert_q7_k3_sheared_66_19.json`) obeys the scale-`19` pure-Shannon inequality
+   `57 * h 38 - 38 * h 9 ≤ 39 * h 29 + 27 * h 55` (exact difference-cancellation slope `38 / 57 = 2 / 3`),
+   and whenever `h 29 ≤ n` and `h 55 ≤ n` (`U = X₁ ∈ S_f`, `U + V = Y₁ ∈ S_f`),
+   `3 * h 38 - 2 * h 9 ≤ (66 / 19 : ℝ) * n`.
+2. Exact rational benchmark comparisons and GHZ Hölder rate exponent:
+   `66 / 19 - 80 / 23 = -2 / 437 < 0`,
+   `66 / 19 - 150361211623757 / 43229550853458 = -3712664523155 / 821361466215702 < 0`, and
+   `((66 / 19) - 4) / 3 = -10 / 57`.
+-/
+theorem sheared_q7_cubic_66_19_telescoping (h : ℕ → ℝ) (n : ℝ)
+    (c : ShearedQ7Cert6619Hyp h) (hCapU : h 29 ≤ n) (hCapUpV : h 55 ≤ n) :
+    57 * h 38 - 38 * h 9 ≤ 39 * h 29 + 27 * h 55 ∧
+    3 * h 38 - 2 * h 9 ≤ (66 / 19 : ℝ) * n ∧
+    ((66 : ℚ) / 19 - 80 / 23 = -2 / 437 ∧ (66 : ℚ) / 19 < 80 / 23) ∧
+    ((66 : ℚ) / 19 - 150361211623757 / 43229550853458 = -3712664523155 / 821361466215702 ∧
+      (66 : ℚ) / 19 < 150361211623757 / 43229550853458) ∧
+    (((66 : ℚ) / 19 - 4) / 3 = -10 / 57) := by
+  have hp0 : (0 : ℝ) ≤ (10 : ℝ) * (h 1 + h 48 - h 49 - h 0) := by linarith [c.hs0]
+  have hp1 : (0 : ℝ) ≤ (2 : ℝ) * (h 2 + h 9 - h 11 - h 0) := by linarith [c.hs1]
+  have hp2 : (0 : ℝ) ≤ (11 : ℝ) * (h 4 + h 9 - h 13 - h 0) := by linarith [c.hs2]
+  have hp3 : (0 : ℝ) ≤ (12 : ℝ) * (h 4 + h 19 - h 20 - h 0) := by linarith [c.hs3]
+  have hp4 : (0 : ℝ) ≤ (2 : ℝ) * (h 6 + h 45 - h 32 - h 0) := by linarith [c.hs4]
+  have hp5 : (0 : ℝ) ≤ (1 : ℝ) * (h 8 + h 58 - h 57 - h 0) := by linarith [c.hs5]
+  have hp6 : (0 : ℝ) ≤ (2 : ℝ) * (h 9 + h 22 - h 12 - h 0) := by linarith [c.hs6]
+  have hp7 : (0 : ℝ) ≤ (1 : ℝ) * (h 19 + h 25 - h 21 - h 0) := by linarith [c.hs7]
+  have hp8 : (0 : ℝ) ≤ (4 : ℝ) * (h 24 + h 26 - h 20 - h 28) := by linarith [c.hs8]
+  have hp9 : (0 : ℝ) ≤ (4 : ℝ) * (h 28 + h 52 - h 53 - h 0) := by linarith [c.hs9]
+  have hp10 : (0 : ℝ) ≤ (1 : ℝ) * (h 29 + h 51 - h 35 - h 0) := by linarith [c.hs10]
+  have hp11 : (0 : ℝ) ≤ (1 : ℝ) * (h 52 + h 54 - h 50 - h 59) := by linarith [c.hs11]
+  have hp12 : (0 : ℝ) ≤ (1 : ℝ) * (h 59 + h 46 - h 47 - h 0) := by linarith [c.hs12]
+  have hp13 : (0 : ℝ) ≤ (2 : ℝ) * (h 5 + h 11 - h 15 - h 1) := by linarith [c.hs13]
+  have hp14 : (0 : ℝ) ≤ (1 : ℝ) * (h 7 + h 23 - h 18 - h 6) := by linarith [c.hs14]
+  have hp15 : (0 : ℝ) ≤ (2 : ℝ) * (h 12 + h 34 - h 42 - h 3) := by linarith [c.hs15]
+  have hp16 : (0 : ℝ) ≤ (6 : ℝ) * (h 17 + h 20 - h 14 - h 24) := by linarith [c.hs16]
+  have hp17 : (0 : ℝ) ≤ (4 : ℝ) * (h 17 + h 53 - h 43 - h 27) := by linarith [c.hs17]
+  have hp18 : (0 : ℝ) ≤ (1 : ℝ) * (h 35 + h 15 - h 42 - h 6) := by linarith [c.hs18]
+  have hp19 : (0 : ℝ) ≤ (5 : ℝ) * (h 37 + h 49 - h 33 - h 52) := by linarith [c.hs19]
+  have hp20 : (0 : ℝ) ≤ (1 : ℝ) * (h 16 + h 39 - h 42 - h 10) := by linarith [c.hs20]
+  have hp21 : (0 : ℝ) ≤ (2 : ℝ) * (h 32 + h 33 - h 34 - h 31) := by linarith [c.hs21]
+  have hp22 : (0 : ℝ) ≤ (1 : ℝ) * (h 33 + h 39 - h 41 - h 30) := by linarith [c.hs22]
+  have hp23 : (0 : ℝ) ≤ (1 : ℝ) * (h 36 + h 15 - h 42 - h 7) := by linarith [c.hs23]
+  have hz0 : (28 : ℝ) * (2 * h 38 - h 40 - h 29) = 0 := by linarith [c.he0]
+  have hz1 : (11 : ℝ) * (2 * h 40 - h 41 - h 13) = 0 := by linarith [c.he1]
+  have hz2 : (5 : ℝ) * (2 * h 41 - h 42 - h 56) = 0 := by linarith [c.he2]
+  have hz3 : (8 : ℝ) * (h 1 - h 29) = 0 := by linarith [c.he3]
+  have hz4 : (2 : ℝ) * (h 2 - h 3) = 0 := by linarith [c.he4]
+  have hz5 : (23 : ℝ) * (h 4 - h 9) = 0 := by linarith [c.he5]
+  have hz6 : (12 : ℝ) * (h 8 - h 19) = 0 := by linarith [c.he6]
+  have hz7 : (-11 : ℝ) * (h 8 - h 48) = 0 := by linarith [c.he7]
+  have hz8 : (-2 : ℝ) * (h 19 - h 22) = 0 := by linarith [c.he8]
+  have hz9 : (27 : ℝ) * (h 19 - h 55) = 0 := by linarith [c.he9]
+  have hz10 : (-1 : ℝ) * (h 24 - h 25) = 0 := by linarith [c.he10]
+  have hz11 : (-1 : ℝ) * (h 24 - h 58) = 0 := by linarith [c.he11]
+  have hz12 : (4 : ℝ) * (h 26 - h 27) = 0 := by linarith [c.he12]
+  have hz13 : (-2 : ℝ) * (h 29 - h 45) = 0 := by linarith [c.he13]
+  have hz14 : (-1 : ℝ) * (h 48 - h 51) = 0 := by linarith [c.he14]
+  have hz15 : (2 : ℝ) * (h 5 - h 31) = 0 := by linarith [c.he15]
+  have hz16 : (-1 : ℝ) * (h 10 - h 38) = 0 := by linarith [c.he16]
+  have hz17 : (10 : ℝ) * (h 17 - h 20) = 0 := by linarith [c.he17]
+  have hz18 : (-1 : ℝ) * (h 21 - h 23) = 0 := by linarith [c.he18]
+  have hz19 : (-1 : ℝ) * (h 30 - h 46) = 0 := by linarith [c.he19]
+  have hz20 : (5 : ℝ) * (h 37 - h 49) = 0 := by linarith [c.he20]
+  have hz21 : (1 : ℝ) * (h 54 - h 57) = 0 := by linarith [c.he21]
+  have hz22 : (-6 : ℝ) * (h 14 - h 40) = 0 := by linarith [c.he22]
+  have hz23 : (1 : ℝ) * (h 16 - h 18) = 0 := by linarith [c.he23]
+  have hz24 : (-2 : ℝ) * (h 33 - h 39) = 0 := by linarith [c.he24]
+  have hz25 : (1 : ℝ) * (h 36 - h 47) = 0 := by linarith [c.he25]
+  have hz26 : (-5 : ℝ) * (h 43 - h 44) = 0 := by linarith [c.he26]
+  have hz27 : (1 : ℝ) * (h 43 - h 50) = 0 := by linarith [c.he27]
+  have hz28 : (-5 : ℝ) * (h 44 - h 56) = 0 := by linarith [c.he28]
+  have hSubSum : (0 : ℝ) ≤ (10 : ℝ) * (h 1 + h 48 - h 49 - h 0) + (2 : ℝ) * (h 2 + h 9 - h 11 - h 0) + (11 : ℝ) * (h 4 + h 9 - h 13 - h 0) + (12 : ℝ) * (h 4 + h 19 - h 20 - h 0) + (2 : ℝ) * (h 6 + h 45 - h 32 - h 0) + (1 : ℝ) * (h 8 + h 58 - h 57 - h 0) + (2 : ℝ) * (h 9 + h 22 - h 12 - h 0) + (1 : ℝ) * (h 19 + h 25 - h 21 - h 0) + (4 : ℝ) * (h 24 + h 26 - h 20 - h 28) + (4 : ℝ) * (h 28 + h 52 - h 53 - h 0) + (1 : ℝ) * (h 29 + h 51 - h 35 - h 0) + (1 : ℝ) * (h 52 + h 54 - h 50 - h 59) + (1 : ℝ) * (h 59 + h 46 - h 47 - h 0) + (2 : ℝ) * (h 5 + h 11 - h 15 - h 1) + (1 : ℝ) * (h 7 + h 23 - h 18 - h 6) + (2 : ℝ) * (h 12 + h 34 - h 42 - h 3) + (6 : ℝ) * (h 17 + h 20 - h 14 - h 24) + (4 : ℝ) * (h 17 + h 53 - h 43 - h 27) + (1 : ℝ) * (h 35 + h 15 - h 42 - h 6) + (5 : ℝ) * (h 37 + h 49 - h 33 - h 52) + (1 : ℝ) * (h 16 + h 39 - h 42 - h 10) + (2 : ℝ) * (h 32 + h 33 - h 34 - h 31) + (1 : ℝ) * (h 33 + h 39 - h 41 - h 30) + (1 : ℝ) * (h 36 + h 15 - h 42 - h 7) := add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (add_nonneg (hp0) hp1) hp2) hp3) hp4) hp5) hp6) hp7) hp8) hp9) hp10) hp11) hp12) hp13) hp14) hp15) hp16) hp17) hp18) hp19) hp20) hp21) hp22) hp23
+  have hEqSum : (28 : ℝ) * (2 * h 38 - h 40 - h 29) + (11 : ℝ) * (2 * h 40 - h 41 - h 13) + (5 : ℝ) * (2 * h 41 - h 42 - h 56) + (8 : ℝ) * (h 1 - h 29) + (2 : ℝ) * (h 2 - h 3) + (23 : ℝ) * (h 4 - h 9) + (12 : ℝ) * (h 8 - h 19) + (-11 : ℝ) * (h 8 - h 48) + (-2 : ℝ) * (h 19 - h 22) + (27 : ℝ) * (h 19 - h 55) + (-1 : ℝ) * (h 24 - h 25) + (-1 : ℝ) * (h 24 - h 58) + (4 : ℝ) * (h 26 - h 27) + (-2 : ℝ) * (h 29 - h 45) + (-1 : ℝ) * (h 48 - h 51) + (2 : ℝ) * (h 5 - h 31) + (-1 : ℝ) * (h 10 - h 38) + (10 : ℝ) * (h 17 - h 20) + (-1 : ℝ) * (h 21 - h 23) + (-1 : ℝ) * (h 30 - h 46) + (5 : ℝ) * (h 37 - h 49) + (1 : ℝ) * (h 54 - h 57) + (-6 : ℝ) * (h 14 - h 40) + (1 : ℝ) * (h 16 - h 18) + (-2 : ℝ) * (h 33 - h 39) + (1 : ℝ) * (h 36 - h 47) + (-5 : ℝ) * (h 43 - h 44) + (1 : ℝ) * (h 43 - h 50) + (-5 : ℝ) * (h 44 - h 56) = 0 := by
+    rw [hz0, hz1, hz2, hz3, hz4, hz5, hz6, hz7, hz8, hz9, hz10, hz11, hz12, hz13, hz14, hz15, hz16, hz17, hz18, hz19, hz20, hz21, hz22, hz23, hz24, hz25, hz26, hz27, hz28]; ring
+  have hId :
+      ((10 : ℝ) * (h 1 + h 48 - h 49 - h 0) + (2 : ℝ) * (h 2 + h 9 - h 11 - h 0) + (11 : ℝ) * (h 4 + h 9 - h 13 - h 0) + (12 : ℝ) * (h 4 + h 19 - h 20 - h 0) + (2 : ℝ) * (h 6 + h 45 - h 32 - h 0) + (1 : ℝ) * (h 8 + h 58 - h 57 - h 0) + (2 : ℝ) * (h 9 + h 22 - h 12 - h 0) + (1 : ℝ) * (h 19 + h 25 - h 21 - h 0) + (4 : ℝ) * (h 24 + h 26 - h 20 - h 28) + (4 : ℝ) * (h 28 + h 52 - h 53 - h 0) + (1 : ℝ) * (h 29 + h 51 - h 35 - h 0) + (1 : ℝ) * (h 52 + h 54 - h 50 - h 59) + (1 : ℝ) * (h 59 + h 46 - h 47 - h 0) + (2 : ℝ) * (h 5 + h 11 - h 15 - h 1) + (1 : ℝ) * (h 7 + h 23 - h 18 - h 6) + (2 : ℝ) * (h 12 + h 34 - h 42 - h 3) + (6 : ℝ) * (h 17 + h 20 - h 14 - h 24) + (4 : ℝ) * (h 17 + h 53 - h 43 - h 27) + (1 : ℝ) * (h 35 + h 15 - h 42 - h 6) + (5 : ℝ) * (h 37 + h 49 - h 33 - h 52) + (1 : ℝ) * (h 16 + h 39 - h 42 - h 10) + (2 : ℝ) * (h 32 + h 33 - h 34 - h 31) + (1 : ℝ) * (h 33 + h 39 - h 41 - h 30) + (1 : ℝ) * (h 36 + h 15 - h 42 - h 7)) - ((28 : ℝ) * (2 * h 38 - h 40 - h 29) + (11 : ℝ) * (2 * h 40 - h 41 - h 13) + (5 : ℝ) * (2 * h 41 - h 42 - h 56) + (8 : ℝ) * (h 1 - h 29) + (2 : ℝ) * (h 2 - h 3) + (23 : ℝ) * (h 4 - h 9) + (12 : ℝ) * (h 8 - h 19) + (-11 : ℝ) * (h 8 - h 48) + (-2 : ℝ) * (h 19 - h 22) + (27 : ℝ) * (h 19 - h 55) + (-1 : ℝ) * (h 24 - h 25) + (-1 : ℝ) * (h 24 - h 58) + (4 : ℝ) * (h 26 - h 27) + (-2 : ℝ) * (h 29 - h 45) + (-1 : ℝ) * (h 48 - h 51) + (2 : ℝ) * (h 5 - h 31) + (-1 : ℝ) * (h 10 - h 38) + (10 : ℝ) * (h 17 - h 20) + (-1 : ℝ) * (h 21 - h 23) + (-1 : ℝ) * (h 30 - h 46) + (5 : ℝ) * (h 37 - h 49) + (1 : ℝ) * (h 54 - h 57) + (-6 : ℝ) * (h 14 - h 40) + (1 : ℝ) * (h 16 - h 18) + (-2 : ℝ) * (h 33 - h 39) + (1 : ℝ) * (h 36 - h 47) + (-5 : ℝ) * (h 43 - h 44) + (1 : ℝ) * (h 43 - h 50) + (-5 : ℝ) * (h 44 - h 56)) + 47 * h 0 =
+      39 * h 29 + 27 * h 55 - (57 * h 38 - 38 * h 9) := by ring
+  have hMain : 57 * h 38 - 38 * h 9 ≤ 39 * h 29 + 27 * h 55 := by
+    linarith [hSubSum, hEqSum, hId, c.h0]
+  have hScaled : 3 * h 38 - 2 * h 9 ≤ (66 / 19 : ℝ) * n := by
+    linarith [hMain, hCapU, hCapUpV]
+  refine ⟨hMain, hScaled, ?_, ?_, ?_⟩ <;> norm_num
 
 end Dec2026Bounds.GhzZ4ZeroSum
