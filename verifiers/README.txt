@@ -20,6 +20,12 @@ Files in anc/ (and verifiers/)
   Exact 17-inequality, 26-equality scale-6 pure-integer Shannon dual certificate on
   section-closed Q7 over (Z/4Z)^5 proving log_2 E_3(S_f) <= (11/3) n on Grenfell's
   cubic difference energy (Theorem 3.5(ii)).
+- cert_q7_k3_sheared_80_23.json (sha256: 4177eddd531a1e0e8a6448834d569e9158f47cf57c929b55948fa22e4d94b81e) :
+  Exact 24-inequality, 20-equality scale-23 pure-integer Shannon dual certificate over
+  (Z/4Z)^5 replaying R. Iqbal's 24-row Q7 C_3b <= 122/67 identity [Iqbal2026f] (Apache-2.0,
+  cert_q7_122_67.json @ 00d4e4acac99) under M. Grenfell's sheared parity-section coordinates
+  (U, V) = (X_1, Y_1 - X_1) [GrenfellCubic] (hexagon:2612.11464v1), proving
+  67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n and log_2 E_3(S_f) <= (80/23) n (Corollary 3.6).
 - witness_ghz_z4_m1.json (sha256: 1d07248b2d88e8e33c6004109773b258b51e2ecc9f075eaba1e76d7b44bd2b65) :
   Exact integer weights for the 6-atom and 5-orbit 16-atom m=1 non-section separation
   witnesses on Z/4Z (Theorem 2.4), scale-3 27-term 2-copy dual certificate for
@@ -31,7 +37,8 @@ Files in anc/ (and verifiers/)
   while satisfying Ingleton >= 0 across all 421,200 (27-atom) and 4,669,920 (48-atom) ordered
   4-tuples, proving M_s >= 0 (all s >= 1) and E_r >= 0 (all r >= 3) simultaneously (Theorem 5.5).
 - verify_parity_section_energies.py : AST-enforced zero-float verifier for Theorems 3.1, 3.2,
-  3.4, 3.5, 4.3, 5.1, 5.3, and 5.5 (12/12 injected falsehood mutants rejected under --selftest).
+  3.4, 3.5, Corollary 3.6, and Theorems 4.3, 5.1, 5.3, and 5.5 (14/14 injected falsehood mutants
+  rejected under --selftest).
 - verify_ghz_z4_zerosum.py : AST-enforced zero-float verifier for Theorems 2.1, 2.4, 2.5,
   and 2.6 (8/8 injected falsehood mutants rejected under --selftest).
 
@@ -40,6 +47,6 @@ Reproduction Commands (from parent of anc/ or verifiers/)
 python -I -B anc/verify_parity_section_energies.py
 python -I -B anc/verify_ghz_z4_zerosum.py
 
-# Optional 20-mutant adversarial self-tests (12/12 + 8/8):
+# Optional 22-mutant adversarial self-tests (14/14 + 8/8):
 python -I -B anc/verify_parity_section_energies.py --selftest
 python -I -B anc/verify_ghz_z4_zerosum.py --selftest

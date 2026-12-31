@@ -11,10 +11,14 @@ on (Z/4Z)^n (`z4-parity-section-energies`):
   3. Theorem 3.4 (Exact 8/3 Certificate): Exact Howell-submodule & Pontryagin-meet verification on (Z/4Z)^5
      of the 19-inequality, 20-equality scale-12 pure-integer Shannon certificate (`cert_q7_k2_8_3.json`)
      proving unconditionally that log_2 E_2(S_f) = 2 H(A, B) - H(A + B) <= (8/3) n for all n >= 1.
-  4. Theorem 3.5 (Grenfell Cubic 11/3 Certificate): Exact Howell-submodule verification of the 17-inequality,
-     26-equality scale-6 pure-integer Shannon certificate (`cert_q7_k3_11_3.json`) proving
-     log_2 E_3(S_f) = 3 H(A, B) - 2 H(A + B) <= (11/3) n alongside the finite-n interpolation bound
-     E_3(S_f) <= (1/2) * 2^{(11/3) n} + (1/2) * 8^n.
+  4. Theorem 3.5 & Corollary 3.6 (Grenfell Cubic 11/3 & Sheared 80/23 Certificates): Exact Howell-submodule
+     verification of the 17-inequality, 26-equality scale-6 pure-integer Shannon certificate (`cert_q7_k3_11_3.json`)
+     proving log_2 E_3(S_f) = 3 H(A, B) - 2 H(A + B) <= (11/3) n alongside the finite-n interpolation bound
+     E_3(S_f) <= (1/2) * 2^{(11/3) n} + (1/2) * 8^n, and exact sheared parity-section verification over (Z/4Z)^5
+     (`cert_q7_k3_sheared_80_23.json`, replaying Iqbal's 24-row pure-Shannon Q7 C_3b <= 122/67 identity under
+     Grenfell's sheared coordinates (U, V) = (X_1, Y_1 - X_1)) proving 67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n
+     and log_2 E_3(S_f) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (80/23) n (plus exact rational check of Pantano's
+     non-Shannon Q7D_chained combination 150361211623757 / 43229550853458).
   5. Theorems 4.3, 5.1 & 5.3 (All-k Phase Transitions, Delsarte Fano Obstruction & Level-2 Shor+RLT Collapse):
      Zero-float verification across k = 1..25 of unique k = 3 Babenko-Beckner GHZ Holder tangency and
      k = 4 -> 5 cube phase transition, exact rational verification of Delsarte witnesses D_2 = 40
@@ -28,7 +32,7 @@ on (Z/4Z)^n (`z4-parity-section-energies`):
      monotonicities and lattice submodularities, sound capacities, CI1..CI3, all Q7 symmetries, exact
      complementary slackness at 8/3, and Ingleton >= 0 across all 421,200 (27-atom) and 4,669,920 (48-atom)
      ordered 4-tuples, proving M_s >= 0 for all s >= 1 and E_r >= 0 for all r >= 3.
-  7. 12-mutant adversarial negative-control `--selftest`.
+  7. 14-mutant adversarial negative-control `--selftest`.
 """
 
 from __future__ import annotations
@@ -219,9 +223,13 @@ Q7_PAIRS = [
     (E_D, lin5((1, E_B), (3, E_T))),
 ]
 SEC_RULES_5 = [(lin5((2, xk)), xk) for xk, _ in Q7_PAIRS] + [(lin5((2, yk)), yk) for _, yk in Q7_PAIRS]
+SHEARED_SEC_RULES_5 = [(lin5((2, uk)), uk) for uk, _ in Q7_PAIRS] + [
+    (lin5((2, lin5((1, uk), (1, vk)))), lin5((1, uk), (1, vk))) for uk, vk in Q7_PAIRS
+]
 
 
-def make_cl5():
+def make_cl5(rules: list[tuple[tuple[int, ...], tuple[int, ...]]] | None = None):
+    active_rules = SEC_RULES_5 if rules is None else rules
     cache: dict[tuple[tuple[int, ...], ...], tuple[tuple[int, ...], ...]] = {}
 
     def cl5(rows) -> tuple[tuple[int, ...], ...]:
@@ -231,7 +239,7 @@ def make_cl5():
             return res
         cur = h0
         while True:
-            added = [v for v2, v in SEC_RULES_5 if in_howell(v2, cur, 5) and not in_howell(v, cur, 5)]
+            added = [v for v2, v in active_rules if in_howell(v2, cur, 5) and not in_howell(v, cur, 5)]
             if not added:
                 cache[h0] = cur
                 cache[cur] = cur
@@ -561,6 +569,195 @@ def verify_q7_energy_shannon_cert(cert: dict, target_k: int = 2, scale_den: int 
         )
     if rhs_total > claimed_bound:
         raise VerificationError(f"Certified bound {rhs_total} > claimed {claimed_bound}")
+    return rhs_total
+
+
+def verify_sheared_q7_cubic_cert(cert: dict, scale_den: int = 23, claimed_bound: F = F(80, 23)) -> F:
+    """Zero-float Howell-submodule & Pontryagin-meet verifier on (Z/4Z)^5 for Corollary 3.6
+    (`cert_q7_k3_sheared_80_23.json`), under Grenfell's sheared coordinates (U, V) = (X_1, Y_1 - X_1):
+      1. Proves algebraically from the 14 parity-section closure rules 2 U_r -> U_r and 2(U_r + V_r) -> U_r + V_r
+         alone that <U_r - V_r> == <U_r, V_r> (sheared difference injectivity) holds for all 7 Q7 pairs,
+         whereas V = Y_1 - X_1 is NOT section-closed (provable capacity 2, so H(V) <= n is unsound).
+      2. Verifies Iqbal's standalone 24-row pure-Shannon Q7 identity (`ineqs[2:23]` + `eqs`) telescopes on (Z/4Z)^5
+         to 67 H(U, V) - 46 H(V) - 46 H(U) - 30 H(U + V) <= 0 (so 67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n).
+      3. Verifies the full scale-23 certificate (`ineqs` + `eqs`) telescopes identically to
+         3 H(U, V) - 2 H(V) = 3 H(X_1, Y_1) - 2 H(Y_1 - X_1) <= (80/23) n.
+      4. Cross-checks in exact Fraction arithmetic Pantano's Q7D_chained combination 150361211623757 / 43229550853458."""
+    require(cert.get("coordinate_mode") == "sheared_u_upv", "Expected coordinate_mode == 'sheared_u_upv'")
+    require(isinstance(cert.get("credit"), str) and "Iqbal" in cert["credit"], "Missing Iqbal credit metadata")
+    cl5_sh = make_cl5(SHEARED_SEC_RULES_5)
+
+    for idx_p, (uk, vk) in enumerate(Q7_PAIRS):
+        diff_cl = cl5_sh([lin5((1, uk), (3, vk))])
+        pair_cl = cl5_sh([uk, vk])
+        require(diff_cl == pair_cl, f"Sheared Q7 pair {idx_p} failed algebraic difference-injectivity closure")
+
+    def as_flat(raw) -> tuple[tuple[int, ...], ...]:
+        t = tuple(tuple(int(x) for x in r) for r in raw)
+        if cl5_sh(t) != t:
+            raise VerificationError(f"Sheared submodule {t} is not closed Howell normal form")
+        return t
+
+    sheared_section_singletons = {cl5_sh([uk]) for uk, _ in Q7_PAIRS} | {
+        cl5_sh([lin5((1, uk), (1, vk))]) for uk, vk in Q7_PAIRS
+    }
+    require(cl5_sh([E_B]) not in sheared_section_singletons, "Sheared difference V must not be a section singleton")
+
+    two_vecs = [tuple(2 * b for b in bits) for bits in itertools.product((0, 1), repeat=5) if any(bits)]
+    two_torsion_rk: dict[tuple[tuple[int, ...], ...], int] = {}
+    for rk in (1, 2, 3):
+        for comb in itertools.combinations(two_vecs, rk):
+            cf = cl5_sh(list(comb))
+            two_torsion_rk[cf] = min(two_torsion_rk.get(cf, 99), rk)
+
+    def provable_cap(h: tuple[tuple[int, ...], ...]) -> int:
+        best = sum(2 if any(x % 2 == 1 for x in r) else 1 for r in h)
+        if h in two_torsion_rk:
+            best = min(best, two_torsion_rk[h])
+        contained_secs = [s for s in sheared_section_singletons if all(in_howell(r, h, 5) for r in s)]
+        for k_s in (1, 2, 3, 4):
+            for comb_s in itertools.combinations(contained_secs, k_s):
+                joined = cl5_sh([r for s in comb_s for r in s])
+                if joined == h:
+                    best = min(best, k_s)
+                    break
+        return best
+
+    require(provable_cap(cl5_sh([E_B])) == 2, "Expected provable capacity 2 on sheared difference V = Y_1 - X_1")
+
+    def verify_sound_cap(h: tuple[tuple[int, ...], ...], claimed_c: int) -> None:
+        best = provable_cap(h)
+        if claimed_c < best:
+            raise VerificationError(f"Unsound sheared capacity bound {claimed_c} < provable {best} on {h}")
+
+    def accumulate_eqs(acc_map: dict[tuple[tuple[int, ...], ...], F], den_f: F) -> None:
+        for w_int, m in cert["eqs"]:
+            if type(w_int) is not int or w_int == 0:
+                raise VerificationError(f"Invalid equality weight: {w_int}")
+            w = F(w_int) / den_f
+            kind = m[0]
+            if kind == "EMPTY":
+                acc_map[()] = acc_map.get((), F(0)) + w
+            elif kind == "CI1":
+                acc_map[cl5_sh([E_A, E_B])] = acc_map.get(cl5_sh([E_A, E_B]), F(0)) + 2 * w
+                acc_map[cl5_sh([E_A, E_B, E_C])] = acc_map.get(cl5_sh([E_A, E_B, E_C]), F(0)) - w
+                acc_map[cl5_sh([E_A])] = acc_map.get(cl5_sh([E_A]), F(0)) - w
+            elif kind == "CI2":
+                acc_map[cl5_sh([E_A, E_B, E_C])] = acc_map.get(cl5_sh([E_A, E_B, E_C]), F(0)) + 2 * w
+                acc_map[cl5_sh([E_A, E_B, E_C, E_D])] = acc_map.get(cl5_sh([E_A, E_B, E_C, E_D]), F(0)) - w
+                acc_map[cl5_sh([E_B, E_C])] = acc_map.get(cl5_sh([E_B, E_C]), F(0)) - w
+            elif kind == "CI3":
+                acc_map[cl5_sh([E_A, E_B, E_C, E_D])] = acc_map.get(cl5_sh([E_A, E_B, E_C, E_D]), F(0)) + 2 * w
+                acc_map[cl5_sh([E_A, E_B, E_C, E_D, E_T])] = (
+                    acc_map.get(cl5_sh([E_A, E_B, E_C, E_D, E_T]), F(0)) - w
+                )
+                acc_map[cl5_sh([lin5((1, E_A), (1, E_B)), E_C, E_D])] = (
+                    acc_map.get(cl5_sh([lin5((1, E_A), (1, E_B)), E_C, E_D]), F(0)) - w
+                )
+            elif kind == "SYM_STEP2":
+                h, h2 = as_flat(m[1]), as_flat(m[2])
+                if cl5_sh([phi_step2(r) for r in h]) != h2:
+                    raise VerificationError("Invalid sheared SYM_STEP2")
+                acc_map[h] = acc_map.get(h, F(0)) + w
+                acc_map[h2] = acc_map.get(h2, F(0)) - w
+            elif kind == "SYM_BC":
+                h, h2 = as_flat(m[1]), as_flat(m[2])
+                if cl5_sh([phi_swap_bc(r) for r in h]) != h2:
+                    raise VerificationError("Invalid sheared SYM_BC")
+                acc_map[h] = acc_map.get(h, F(0)) + w
+                acc_map[h2] = acc_map.get(h2, F(0)) - w
+            elif kind == "SYM_AD":
+                h, h2 = as_flat(m[1]), as_flat(m[2])
+                if cl5_sh([phi_swap_ad(r) for r in h]) != h2:
+                    raise VerificationError("Invalid sheared SYM_AD")
+                acc_map[h] = acc_map.get(h, F(0)) + w
+                acc_map[h2] = acc_map.get(h2, F(0)) - w
+            else:
+                raise VerificationError(f"Unknown sheared equality tag: {kind}")
+
+    h_uv = cl5_sh([E_A, E_B])
+    h_u = cl5_sh([E_A])
+    h_v = cl5_sh([E_B])
+    h_upv = cl5_sh([lin5((1, E_A), (1, E_B))])
+
+    # Check Iqbal's standalone 24-row identity: 67 H(U,V) - 46 H(V) - 46 H(U) - 30 H(U+V) <= 0
+    sl = cert.get("iqbal_sub_slice")
+    require(isinstance(sl, list) and len(sl) == 2 and sl[1] - sl[0] == 21, "Expected 21-row iqbal_sub_slice")
+    acc_iqb: dict[tuple[tuple[int, ...], ...], F] = {}
+    for w_int, m in cert["ineqs"][int(sl[0]) : int(sl[1])]:
+        require(type(w_int) is int and w_int > 0 and m[0] == "SUB", "Invalid Iqbal SUB slice row")
+        hi, hj, hjn, hmt = as_flat(m[1]), as_flat(m[2]), as_flat(m[3]), as_flat(m[4])
+        require(cl5_sh(hi + hj) == hjn, "Invalid join in Iqbal SUB slice")
+        require(all(in_howell(r, meet_z4(hi, hj, 5), 5) for r in hmt), "Invalid meet in Iqbal SUB slice")
+        wf = F(w_int)
+        acc_iqb[hjn] = acc_iqb.get(hjn, F(0)) + wf
+        acc_iqb[hmt] = acc_iqb.get(hmt, F(0)) + wf
+        acc_iqb[hi] = acc_iqb.get(hi, F(0)) - wf
+        acc_iqb[hj] = acc_iqb.get(hj, F(0)) - wf
+    accumulate_eqs(acc_iqb, F(1))
+    acc_iqb[h_uv] = acc_iqb.get(h_uv, F(0)) - F(67)
+    acc_iqb[h_v] = acc_iqb.get(h_v, F(0)) + F(46)
+    acc_iqb[h_u] = acc_iqb.get(h_u, F(0)) + F(46)
+    acc_iqb[h_upv] = acc_iqb.get(h_upv, F(0)) + F(30)
+    acc_iqb.pop((), None)
+    require(all(val == 0 for val in acc_iqb.values()), "Standalone 24-row Iqbal identity failed to telescope on (Z/4Z)^5")
+
+    # Full scale-23 verification of 3 H(U, V) - 2 H(V) <= (80/23) n
+    acc: dict[tuple[tuple[int, ...], ...], F] = {}
+    rhs_total = F(0)
+    den = F(scale_den)
+    for w_int, m in cert["ineqs"]:
+        if type(w_int) is not int or w_int <= 0:
+            raise VerificationError(f"Inequality weight must be positive int, got {w_int}")
+        w = F(w_int) / den
+        kind = m[0]
+        if kind == "CAP":
+            h = as_flat(m[1])
+            c_val = int(m[2])
+            verify_sound_cap(h, c_val)
+            acc[h] = acc.get(h, F(0)) + w
+            rhs_total += w * F(c_val)
+        elif kind == "SUB":
+            hi, hj, hjn, hmt = as_flat(m[1]), as_flat(m[2]), as_flat(m[3]), as_flat(m[4])
+            if cl5_sh(hi + hj) != hjn:
+                raise VerificationError(f"Invalid join in sheared SUB: {hi} v {hj} != {hjn}")
+            if not all(in_howell(r, meet_z4(hi, hj, 5), 5) for r in hmt):
+                raise VerificationError(f"Invalid meet in sheared SUB: {hmt} not subset {hi} ^ {hj}")
+            acc[hjn] = acc.get(hjn, F(0)) + w
+            acc[hmt] = acc.get(hmt, F(0)) + w
+            acc[hi] = acc.get(hi, F(0)) - w
+            acc[hj] = acc.get(hj, F(0)) - w
+        elif kind == "MONO":
+            h1, h2 = as_flat(m[1]), as_flat(m[2])
+            if not all(in_howell(r, h2, 5) for r in h1):
+                raise VerificationError(f"Invalid sheared MONO: {h1} not subset {h2}")
+            acc[h1] = acc.get(h1, F(0)) + w
+            acc[h2] = acc.get(h2, F(0)) - w
+        else:
+            raise VerificationError(f"Unknown sheared inequality tag: {kind}")
+
+    accumulate_eqs(acc, den)
+    acc[h_uv] = acc.get(h_uv, F(0)) - F(3)
+    acc[h_v] = acc.get(h_v, F(0)) + F(2)
+    acc.pop((), None)
+
+    nonzero = {h: v for h, v in acc.items() if v != 0}
+    if nonzero:
+        raise VerificationError(
+            f"Sheared dual combination failed to telescope to 3 H(U,V) - 2 H(V); residual terms: {len(nonzero)}"
+        )
+    if rhs_total > claimed_bound:
+        raise VerificationError(f"Certified sheared bound {rhs_total} > claimed {claimed_bound}")
+
+    # Cross-check Pantano Q7D_chained rational combination (Remark 3.7)
+    d_pan = 125937880980544
+    w_x_pan = 86459101706916
+    w_xpy_pan = 56400566757181
+    pan_exp = F(2 * (w_x_pan + w_xpy_pan) + 2 * (3 * w_x_pan - 2 * d_pan), w_x_pan)
+    require(
+        3 * w_x_pan > 2 * d_pan and pan_exp == F(150361211623757, 43229550853458) < F(80, 23),
+        "Pantano sheared cubic combination mismatch",
+    )
     return rhs_total
 
 
@@ -1064,7 +1261,7 @@ def verify_q7_matus_scale3_witness(witness: dict, cert_k2: dict) -> tuple[int, i
     return scale, nf, pairs_checked, checked_sym48
 
 
-def run_selftest(cert_k2: dict, cert_k3: dict, witness_matus: dict) -> None:
+def run_selftest(cert_k2: dict, cert_k3: dict, cert_k3_sheared: dict, witness_matus: dict) -> None:
     def expect_fail(name: str, fn):
         try:
             fn()
@@ -1122,6 +1319,12 @@ def run_selftest(cert_k2: dict, cert_k3: dict, witness_matus: dict) -> None:
     m12 = copy.deepcopy(witness_matus)
     m12[vals_key][1] += 1
     expect_fail("M12_matus_witness_symmetry_submod_corruption", lambda: verify_q7_matus_scale3_witness(m12, cert_k2))
+    # M13: Unsound capacity bound claiming H(Y_1 - X_1) <= n on non-section sheared difference V
+    m13 = copy.deepcopy(cert_k3_sheared)
+    m13["ineqs"].append([1, ["CAP", [[0, 1, 0, 0, 0]], 1]])
+    expect_fail("M13_unsound_sheared_v_capacity_cap", lambda: verify_sheared_q7_cubic_cert(m13, 23, F(80, 23)))
+    # M14: Overtight sheared k=3 cubic bound claim (79/23 < 80/23)
+    expect_fail("M14_overtight_sheared_k3_bound", lambda: verify_sheared_q7_cubic_cert(cert_k3_sheared, 23, F(79, 23)))
 
 
 def main() -> int:
@@ -1133,6 +1336,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--cert", type=Path, default=base_dir / "cert_q7_k2_8_3.json")
     parser.add_argument("--cubic-cert", type=Path, default=base_dir / "cert_q7_k3_11_3.json")
+    parser.add_argument("--sheared-cubic-cert", type=Path, default=base_dir / "cert_q7_k3_sheared_80_23.json")
     parser.add_argument("--matus-witness", type=Path, default=base_dir / "witness_q7_matus_closed.json")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
@@ -1141,37 +1345,42 @@ def main() -> int:
     src = src_path.read_text(encoding="utf-8")
     nodes = enforce_zero_float_src(src, str(src_path))
     sha = hashlib.sha256(src.encode("utf-8")).hexdigest()
-    print(f"[0/7] Zero-float AST self-audit PASSED ({nodes} AST nodes, SHA-256: {sha})")
+    print(f"[0/8] Zero-float AST self-audit PASSED ({nodes} AST nodes, SHA-256: {sha})")
 
     r1, r2, r3 = verify_theorem_3_1_small_n_and_inductive_jump()
-    print(f"[1/7] Theorem 3.1 (Exhaustive n=1,2,3 E_2/E_3 & True-Section Inductive Jump R_1={r1}, R_2={r2}, R_3={r3}) PASSED")
+    print(f"[1/8] Theorem 3.1 (Exhaustive n=1,2,3 E_2/E_3 & True-Section Inductive Jump R_1={r1}, R_2={r2}, R_3={r3}) PASSED")
 
     verify_theorem_3_2_hash_free_11_4()
-    print("[2/7] Theorem 3.2 (Single-Copy Hash-Free 4 H_quad <= 11 P_4 + 13 A_4 => log_2 b_2* <= 11/4) PASSED")
+    print("[2/8] Theorem 3.2 (Single-Copy Hash-Free 4 H_quad <= 11 P_4 + 13 A_4 => log_2 b_2* <= 11/4) PASSED")
 
     cert_k2 = json.loads(args.cert.read_text(encoding="utf-8"))
     rhs_k2 = verify_q7_energy_shannon_cert(cert_k2, target_k=2, scale_den=12, claimed_bound=F(8, 3))
     require(rhs_k2 == F(8, 3), "k=2 bound != 8/3")
-    print(f"[3/7] Theorem 3.4 (19-Row Scale-12 Pure-Shannon Q7 => log_2 b_2* <= {rhs_k2}) PASSED")
+    print(f"[3/8] Theorem 3.4 (19-Row Scale-12 Pure-Shannon Q7 => log_2 b_2* <= {rhs_k2}) PASSED")
 
     cert_k3 = json.loads(args.cubic_cert.read_text(encoding="utf-8"))
     rhs_k3 = verify_q7_energy_shannon_cert(cert_k3, target_k=3, scale_den=6, claimed_bound=F(11, 3))
     require(rhs_k3 == F(11, 3), "k=3 bound != 11/3")
-    print(f"[4/7] Theorem 3.5 (17-Row, 26-Equality Scale-6 Pure-Shannon Q7 on Cubic E_3 => log_2 b_3* <= {rhs_k3}) PASSED")
+    print(f"[4/8] Theorem 3.5 (17-Row, 26-Equality Scale-6 Pure-Shannon Q7 on Cubic E_3 => log_2 b_3* <= {rhs_k3}) PASSED")
+
+    cert_k3_sheared = json.loads(args.sheared_cubic_cert.read_text(encoding="utf-8"))
+    rhs_k3_sh = verify_sheared_q7_cubic_cert(cert_k3_sheared, scale_den=23, claimed_bound=F(80, 23))
+    require(rhs_k3_sh == F(80, 23), "sheared k=3 bound != 80/23")
+    print(f"[5/8] Corollary 3.6 (Sheared (Z/4Z)^5 Iqbal Q7 Replay => 67 H(X,Y) - 46 H(Y-X) <= 76n & log_2 b_3* <= {rhs_k3_sh}) PASSED")
 
     d2_v, d3_v = verify_all_k_beckner_and_delsarte_fano()
-    print(f"[5/7] Theorems 4.3, 5.1 & 5.3 (All-k Beckner k=3 Uniqueness, k=4->5 Phase Transition, D_2={d2_v}, D_3>={d3_v}, 0/16384 Fano, Shor+RLT Collapse) PASSED")
+    print(f"[6/8] Theorems 4.3, 5.1 & 5.3 (All-k Beckner k=3 Uniqueness, k=4->5 Phase Transition, D_2={d2_v}, D_3>={d3_v}, 0/16384 Fano, Shor+RLT Collapse) PASSED")
 
     witness_matus = json.loads(args.matus_witness.read_text(encoding="utf-8"))
     w_scale, w_nf, w_pairs, n_quads = verify_q7_matus_scale3_witness(witness_matus, cert_k2)
     print(
-        f"[6/7] Theorem 5.5 (Scale-{w_scale} Closed-Lattice Q7 Witness at 8/3: {w_nf} flats, "
+        f"[7/8] Theorem 5.5 (Scale-{w_scale} Closed-Lattice Q7 Witness at 8/3: {w_nf} flats, "
         f"{w_pairs} pairwise submodularities/monotonicities, {n_quads} ordered 4-tuples Ingleton >= 0) PASSED"
     )
 
     if args.selftest:
-        print("[7/7] Running 12-mutant adversarial negative-control selftest...")
-        run_selftest(cert_k2, cert_k3, witness_matus)
+        print("[8/8] Running 14-mutant adversarial negative-control selftest...")
+        run_selftest(cert_k2, cert_k3, cert_k3_sheared, witness_matus)
     print("ALL PARITY-SECTION ENERGY ZERO-FLOAT CHECKS PASSED.")
     return 0
 
