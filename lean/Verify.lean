@@ -85,3 +85,17 @@ info: 'Dec2026Bounds.GhzZ4ZeroSum.beckner_gaussian_vs_cube_phase_transition' dep
 -/
 #guard_msgs in
 #print axioms Dec2026Bounds.GhzZ4ZeroSum.beckner_gaussian_vs_cube_phase_transition
+
+/--
+info: 'Dec2026Bounds.GhzZ4ZeroSum.z4_sheared_section_diff_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Dec2026Bounds.GhzZ4ZeroSum.z4_sheared_section_diff_injective
+
+/--
+info: 'Dec2026Bounds.GhzZ4ZeroSum.sheared_q7_cubic_66_19_telescoping' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms Dec2026Bounds.GhzZ4ZeroSum.sheared_q7_cubic_66_19_telescoping

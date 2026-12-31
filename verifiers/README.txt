@@ -7,8 +7,8 @@ Repository: https://github.com/Aargau/z4-parity-section-energies
 Requirements
 ------------
 - Python >= 3.11 (standard library only; zero third-party pip packages, zero floats).
-- Full Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, 1,636 lines,
-  0 sorry, 0 native_decide, 13 audited theorems in `lean/Verify.lean`) is archived in `lean/`
+- Full Lean 4.36.0 formalization (`lean/Dec2026Bounds/GhzZ4ZeroSum.lean`, 1,831 lines,
+  0 sorry, 0 native_decide, 15 audited theorems in `lean/Verify.lean`) is archived in `lean/`
   at https://github.com/Aargau/z4-parity-section-energies.
 
 Files in anc/ (and verifiers/)
@@ -20,12 +20,13 @@ Files in anc/ (and verifiers/)
   Exact 17-inequality, 26-equality scale-6 pure-integer Shannon dual certificate on
   section-closed Q7 over (Z/4Z)^5 proving log_2 E_3(S_f) <= (11/3) n on Grenfell's
   cubic difference energy (Theorem 3.5(ii)).
-- cert_q7_k3_sheared_80_23.json (sha256: 4177eddd531a1e0e8a6448834d569e9158f47cf57c929b55948fa22e4d94b81e) :
-  Exact 24-inequality, 20-equality scale-23 pure-integer Shannon dual certificate over
-  (Z/4Z)^5 replaying R. Iqbal's 24-row Q7 C_3b <= 122/67 identity [Iqbal2026f] (Apache-2.0,
-  cert_q7_122_67.json @ 00d4e4acac99) under M. Grenfell's sheared parity-section coordinates
-  (U, V) = (X_1, Y_1 - X_1) [GrenfellCubic] (hexagon:2612.11464v1), proving
-  67 H(X_1, Y_1) - 46 H(Y_1 - X_1) <= 76 n and log_2 E_3(S_f) <= (80/23) n (Corollary 3.6).
+- cert_q7_k3_sheared_66_19.json (sha256: ac9641738b1203fdc0a962b5be1df2d4700aa933a6ecba30d4c2eb50f504e547) :
+  Exact 26-inequality (2 CAP + 24 SUB), 29-equality scale-19 pure-integer Shannon dual
+  certificate over (Z/4Z)^5 under M. Grenfell's sheared parity-section coordinates
+  (U, V) = (X_1, Y_1 - X_1) [GrenfellCubic] (hexagon:2612.11464v1) at exact difference-
+  cancellation slope b = 2/3, proving 57 H(X_1, Y_1) - 38 H(Y_1 - X_1) <= 66 n and
+  log_2 E_3(S_f) <= (66/19) n (Corollary 3.6; beats both 80/23 and Pantano's non-Shannon
+  Q7D_chained + subadditivity bound 150361211623757 / 43229550853458).
 - witness_ghz_z4_m1.json (sha256: 1d07248b2d88e8e33c6004109773b258b51e2ecc9f075eaba1e76d7b44bd2b65) :
   Exact integer weights for the 6-atom and 5-orbit 16-atom m=1 non-section separation
   witnesses on Z/4Z (Theorem 2.4), scale-3 27-term 2-copy dual certificate for
